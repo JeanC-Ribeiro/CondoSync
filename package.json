@@ -6,6 +6,14 @@
     "name": "Jean Ribeiro",
     "url": "https://github.com/JeanC-Ribeiro"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JeanC-Ribeiro/CondoSync.git"
+  },
+  "homepage": "https://github.com/JeanC-Ribeiro/CondoSync#readme",
+  "bugs": {
+    "url": "https://github.com/JeanC-Ribeiro/CondoSync/issues"
+  },
   "private": true,
   "type": "module",
   "main": "src/server.js",
