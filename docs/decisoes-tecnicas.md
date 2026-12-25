@@ -26,3 +26,4 @@ Registro das principais escolhas, com o motivo e as alternativas consideradas.
 | 20 | **Playwright** | Desktop e mobile no mesmo arquivo, captura de telas para a documentação | Cypress |
 | 21 | **Cluster PostgreSQL exclusivo em desenvolvimento** | O ambiente não tinha credenciais do servidor global, e as restrições proibiam alterá-lo; um cluster em `.local/` isola totalmente o projeto | Usar o servidor global (sem credenciais e sem autorização) |
 | 22 | **Código sem comentários** | Exigência do projeto; a explicação fica na documentação e em nomes descritivos; um script na CI garante a regra | — |
+| 23 | **Finais de linha LF fixados no Git (`.gitattributes`)** | O checksum das migrations é calculado sobre os bytes do arquivo; um checkout com CRLF (padrão do Git para Windows) mudaria os checksums e faria o servidor de produção recusar iniciar diante de um banco migrado com LF | Normalizar finais de linha no cálculo do checksum (mudaria os checksums já gravados) |
