@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel — CondoSync</title>
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+        <a href="/admin" class="sidebar-brand" data-link>
+          <img src="/assets/img/logo-mark.svg" alt="" class="brand-mark" />
+          <span
+            ><span class="brand-name fs-5">Condo<span>Sync</span></span
+            ><small>Smart Condominium</small></span
+          >
+        </a>
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        <div class="sidebar-footer">CondoSync · painel administrativo</div>
+      </aside>
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+      <div class="main-area">
+        <div id="demo-banner" class="demo-banner d-none" role="status"></div>
+        <header class="topbar">
+          <button
+            class="btn btn-outline-secondary d-lg-none"
+            type="button"
+            id="sidebar-toggle"
+            aria-label="Abrir menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+          <button
+            class="btn btn-outline-secondary d-none d-lg-inline-flex"
+            type="button"
+            id="sidebar-collapse"
+            aria-label="Recolher menu lateral"
+            aria-controls="sidebar"
+            aria-pressed="false"
+            title="Recolher menu lateral"
+          >
+            <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+          </button>
+          <label for="condo-select" class="visually-hidden">Condomínio ativo</label>
+          <select id="condo-select" class="form-select condo-select"></select>
+          <div class="topbar-spacer"></div>
+          <a
+            class="btn btn-outline-secondary d-none d-md-inline-flex align-items-center gap-2"
+            id="portal-link"
+            target="_blank"
+            rel="noopener"
+            href="/blog"
+          >
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>Portal</span>
+          </a>
+          <div class="dropdown">
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Tema"
+            >
+              <i class="bi bi-circle-half" aria-hidden="true" id="theme-icon"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" id="theme-menu">
+              <li>
+                <button class="dropdown-item" type="button" data-theme-choice="claro">
+                  <i class="bi bi-sun me-2" aria-hidden="true"></i>Claro
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-theme-choice="escuro">
+                  <i class="bi bi-moon-stars me-2" aria-hidden="true"></i>Escuro
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-theme-choice="sistema">
+                  <i class="bi bi-display me-2" aria-hidden="true"></i>Sistema
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="dropdown">
+            <button
+              class="btn btn-link text-decoration-none d-flex align-items-center gap-2 p-1"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Conta"
+            >
+              <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+              <span class="d-none d-xl-block text-start lh-sm">
+                <span class="d-block fw-semibold text-body" id="user-name"></span>
+                <span class="d-block small text-body-secondary" id="user-role"></span>
+              </span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href="/admin/perfil" data-link
+                  ><i class="bi bi-person-gear me-2" aria-hidden="true"></i>Minha conta</a
+                >
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button class="dropdown-item text-danger" type="button" id="logout-button">
+                  <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sair
+                </button>
+              </li>
+            </ul>
+          </div>
+        </header>
+        <main class="content" id="conteudo" tabindex="-1">
+          <div class="loading-overlay">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Carregando…</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div
+      class="toast-container position-fixed bottom-0 end-0 p-3"
+      id="toasts"
+      aria-live="polite"
+      aria-atomic="false"
+    ></div>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/chart.js/chart.umd.min.js"></script>
+    <script type="module" src="/admin/js/app.js"></script>
+  </body>
+</html>

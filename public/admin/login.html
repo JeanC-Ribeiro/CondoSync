@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Acesso ao painel administrativo do CondoSync." />
+    <title>Entrar — CondoSync</title>
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/admin.css" />
+  </head>
+  <body class="login-body">
+    <main class="login-wrapper">
+      <section class="login-hero" aria-labelledby="hero-title">
+        <a href="/" class="d-flex align-items-center gap-2 text-white text-decoration-none mb-5">
+          <img src="/assets/img/logo-mark.svg" alt="" class="brand-mark" />
+          <span class="brand-name fs-5">Condo<span>Sync</span></span>
+        </a>
+        <div>
+          <h1 id="hero-title">
+            Gestão inteligente para <span>condomínios residenciais, empresariais e mistos</span>.
+          </h1>
+          <p class="lead text-white-50 mb-0">
+            Moradores, empresas, visitantes, chamados, agendamentos, alertas e comunicação em uma única
+            plataforma.
+          </p>
+          <ul>
+            <li>
+              <i class="bi bi-shield-lock" aria-hidden="true"></i
+              ><span>Isolamento total entre condomínios, validado no banco e na API.</span>
+            </li>
+            <li>
+              <i class="bi bi-graph-up-arrow" aria-hidden="true"></i
+              ><span>Indicadores em tempo real, gráficos e relatórios em PDF.</span>
+            </li>
+            <li>
+              <i class="bi bi-globe2" aria-hidden="true"></i
+              ><span>Portal público individual com notícias, eventos e enquetes.</span>
+            </li>
+          </ul>
+        </div>
+        <p class="hero-footer small text-white-50 mb-0">Smart Condominium Management</p>
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+          <h2 class="h4 fw-bold mb-1">Entrar no painel</h2>
+          <p class="text-body-secondary mb-4">
+            Use as credenciais fornecidas pelo administrador da plataforma.
+          </p>
+          <div id="login-alert" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
+          <form id="login-form" novalidate>
+            <div class="mb-3">
+              <label for="email" class="form-label">E-mail</label>
+              <input
+                type="email"
+                class="form-control form-control-lg"
+                id="email"
+                name="email"
+                autocomplete="username"
+                required
+                maxlength="160"
+              />
+              <div class="invalid-feedback">Informe um e-mail válido.</div>
+            </div>
+            <div class="mb-4">
+              <label for="senha" class="form-label">Senha</label>
+              <div class="input-group input-group-lg">
+                <input
+                  type="password"
+                  class="form-control"
+                  id="senha"
+                  name="senha"
+                  autocomplete="current-password"
+                  required
+                  maxlength="200"
+                />
+                <button
+                  class="btn btn-outline-secondary"
+                  type="button"
+                  id="toggle-password"
+                  aria-label="Mostrar senha"
+                  aria-pressed="false"
+                >
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+                <div class="invalid-feedback">Informe a senha.</div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100" id="login-submit">
+              <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span>Entrar
+            </button>
+          </form>
+          <div id="demo-area" class="d-none">
+            <div class="d-flex align-items-center gap-3 my-4 text-body-secondary small">
+              <hr class="flex-grow-1 m-0" />
+              <span>ou</span>
+              <hr class="flex-grow-1 m-0" />
+            </div>
+            <button type="button" class="btn btn-outline-primary w-100" id="demo-start">
+              <span class="spinner-border spinner-border-sm me-2 d-none" aria-hidden="true"></span
+              ><i class="bi bi-play-circle me-2" aria-hidden="true"></i>Explorar o ambiente demonstrativo
+            </button>
+            <p class="small text-body-secondary mt-2 mb-0">
+              Cria uma cópia isolada e temporária com dados fictícios. Nenhum cadastro é necessário.
+            </p>
+          </div>
+          <p class="small text-center mt-4 mb-0"><a href="/">Voltar ao início</a></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/admin/js/login.js"></script>
+  </body>
+</html>
