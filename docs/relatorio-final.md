@@ -60,7 +60,7 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 
 ## Pendências que dependem de autorização
 
-1. **Versionamento**: repositório Git local criado em 25/12/2026 com os 16 commits de [commits-propostos.md](commits-propostos.md); nenhum repositório remoto foi configurado.
-2. **Publicação** no GitHub (repositório remoto, push) e eventual **deploy** — não realizados.
-3. **Licença**: `LICENSE` (MIT) mantém o titular genérico "CondoSync contributors" até a confirmação definitiva do proprietário antes da publicação.
+1. **Versionamento**: repositório Git criado em 25/12/2026 com os 16 commits de [commits-propostos.md](commits-propostos.md), seguidos de commits de correção de compatibilidade e metadados.
+2. **Publicação**: repositório no GitHub em https://github.com/JeanC-Ribeiro/CondoSync, com a CI aprovada; o **deploy** não foi realizado.
+3. **Licença**: `LICENSE` (MIT) com o titular "Jean Ribeiro and CondoSync contributors", confirmado pelo proprietário; os créditos do trabalho coletivo original ficam na seção Autoria do README.
 4. **README**: a reconstrução é atribuída a Jean Ribeiro; a seção de origem descreve o trabalho coletivo da turma sem nomear os demais integrantes.

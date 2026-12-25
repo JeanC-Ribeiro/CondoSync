@@ -122,10 +122,10 @@ Pronta no nível de configuração: imagem não root com health check, Compose c
 ## 16. Pendências que dependem de autorização
 
 1. Aplicar a migration 007 no banco principal. Atualização de 25/12/2026: aplicada com autorização (ver [migration-007-principal.md](migration-007-principal.md)).
-2. Inicializar o repositório Git e criar os commits.
-3. Publicar no GitHub (dispara a CI).
+2. Inicializar o repositório Git e criar os commits. Atualização de 25/12/2026: concluído.
+3. Publicar no GitHub (dispara a CI). Atualização de 25/12/2026: publicado em https://github.com/JeanC-Ribeiro/CondoSync, com a CI aprovada.
 4. Escolher hospedagem, registrar domínio e fazer o deploy.
-5. Confirmar o titular da licença MIT.
+5. Confirmar o titular da licença MIT. Atualização de 25/12/2026: "Copyright (c) 2026 Jean Ribeiro and CondoSync contributors".
 
 ## 17. Próximos passos recomendados
 
