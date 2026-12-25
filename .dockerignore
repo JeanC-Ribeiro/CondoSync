@@ -1,0 +1,16 @@
+node_modules
+.git
+.github
+.local
+.env
+.env.*
+!.env.example
+storage
+test-results
+playwright-report
+.playwright-mcp
+coverage
+docs
+tests
+docker/compose.env
+*.log

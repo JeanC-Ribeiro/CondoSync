@@ -1,0 +1,22 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$CONDOSYNC_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 20MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	reverse_proxy app:3001 {
+		health_uri /healthz
+		health_interval 30s
+	}
+}
+
+www.{$CONDOSYNC_DOMAIN} {
+	redir https://{$CONDOSYNC_DOMAIN}{uri} permanent
+}

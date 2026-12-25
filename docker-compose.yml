@@ -1,0 +1,78 @@
+name: condosync
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://condosync_app:${CONDOSYNC_APP_PASSWORD:?defina CONDOSYNC_APP_PASSWORD}@db:5432/condosync
+  MIGRATION_DATABASE_URL: postgres://condosync_migrator:${CONDOSYNC_MIGRATOR_PASSWORD:?defina CONDOSYNC_MIGRATOR_PASSWORD}@db:5432/condosync
+  SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET}
+  PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3001}
+  ADMIN_URL: ${PUBLIC_URL:-http://localhost:3001}/admin
+  ALLOWED_ORIGINS: ${PUBLIC_URL:-http://localhost:3001}
+  STORAGE_DRIVER: local
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: condosync_bootstrap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U condosync_bootstrap -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  setup:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *app-env
+      PG_ADMIN_URL: postgres://condosync_bootstrap:${POSTGRES_PASSWORD}@db:5432/postgres
+      CONDOSYNC_MIGRATOR_PASSWORD: ${CONDOSYNC_MIGRATOR_PASSWORD}
+      CONDOSYNC_APP_PASSWORD: ${CONDOSYNC_APP_PASSWORD}
+    command:
+      ['sh', '-c', 'node scripts/db-setup.js && node scripts/db-migrate.js up && node scripts/db-seed.js']
+    restart: 'no'
+
+  app:
+    build: .
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+    ports:
+      - '127.0.0.1:3001:3001'
+    volumes:
+      - uploads:/app/storage/uploads
+    restart: unless-stopped
+    stop_grace_period: 15s
+
+  proxy:
+    image: caddy:2-alpine
+    profiles: ['proxy']
+    depends_on:
+      - app
+    environment:
+      CONDOSYNC_DOMAIN: ${CONDOSYNC_DOMAIN:?defina CONDOSYNC_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:
