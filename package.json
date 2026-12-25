@@ -1,0 +1,74 @@
+{
+  "name": "condosync",
+  "version": "1.0.0",
+  "description": "CondoSync — Smart Condominium Management: plataforma multicondomínios com painel administrativo, API REST e portal público.",
+  "author": {
+    "name": "Jean Ribeiro",
+    "url": "https://github.com/JeanC-Ribeiro"
+  },
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src src/server.js",
+    "test": "npm run db:test:prepare && npm run test:unit && npm run test:integration",
+    "test:unit": "node --import ./tests/setup-env.js --test --test-concurrency=1 tests/unit/",
+    "test:integration": "node --import ./tests/setup-env.js --test --test-concurrency=1 tests/integration/",
+    "test:e2e": "playwright test",
+    "test:all": "npm run test && npm run test:e2e",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:comments": "node scripts/check-comments.js",
+    "db:migrate": "node scripts/db-migrate.js up",
+    "db:status": "node scripts/db-migrate.js status",
+    "db:verify": "node scripts/db-verify.js",
+    "db:seed": "node scripts/db-seed.js",
+    "db:setup": "node scripts/db-setup.js",
+    "db:test:prepare": "node scripts/db-test-prepare.js",
+    "admin:create": "node scripts/admin-create.js",
+    "admin:password": "node scripts/admin-password.js",
+    "admin:list": "node scripts/admin-list.js",
+    "demo:cleanup": "node scripts/demo-cleanup.js",
+    "assets:seed-images": "node scripts/generate-seed-images.js",
+    "local-db:start": "node scripts/local-cluster.js start",
+    "local-db:stop": "node scripts/local-cluster.js stop",
+    "local-db:status": "node scripts/local-cluster.js status",
+    "screenshots": "playwright test tests/e2e/screenshots.spec.js --project=desktop"
+  },
+  "keywords": [
+    "condominio",
+    "multi-tenant",
+    "express",
+    "postgresql",
+    "portfolio"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "chart.js": "^4.6.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "swagger-ui-dist": "^5.36.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2"
+  }
+}

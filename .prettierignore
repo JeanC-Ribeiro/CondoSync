@@ -1,0 +1,11 @@
+node_modules
+.local
+storage
+package-lock.json
+public/assets/seed
+test-results
+playwright-report
+docs/*.pdf
+*.md
+.playwright-mcp
+docs/screenshots
