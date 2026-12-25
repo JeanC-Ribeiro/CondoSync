@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portais dos condomínios — CondoSync</title>
+    <meta
+      name="description"
+      content="Portais públicos dos condomínios gerenciados com o CondoSync: notícias, eventos e enquetes."
+    />
+    <meta property="og:title" content="Portais dos condomínios — CondoSync" />
+    <meta property="og:image" content="/assets/img/og-condosync.png" />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body class="site-body">
+    <nav class="navbar site-nav" aria-label="Navegação">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <img src="/assets/img/logo-mark.svg" alt="" class="brand-mark" />
+          <span class="brand-name">Condo<span>Sync</span></span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="/admin/login">Acessar painel</a>
+      </div>
+    </nav>
+    <main class="container py-5" id="conteudo">
+      <h1 class="section-title mb-2">Portais dos condomínios</h1>
+      <p class="text-body-secondary mb-4">
+        Cada condomínio possui um portal próprio com notícias, eventos e enquetes públicas.
+      </p>
+      <div class="row g-3" id="portal-list" aria-live="polite"></div>
+    </main>
+    <script type="module" src="/blog/js/index.js"></script>
+  </body>
+</html>

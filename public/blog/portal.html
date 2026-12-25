@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__META_TITLE__</title>
+    <meta name="description" content="__META_DESCRIPTION__" />
+    <meta name="robots" content="__META_ROBOTS__" />
+    <link rel="canonical" href="__META_URL__" />
+    <meta property="og:type" content="__META_TYPE__" />
+    <meta property="og:title" content="__META_TITLE__" />
+    <meta property="og:description" content="__META_DESCRIPTION__" />
+    <meta property="og:image" content="__META_IMAGE__" />
+    <meta property="og:url" content="__META_URL__" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="condosync-portal" content="__PORTAL_SLUG__" />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/blog.css" />
+  </head>
+  <body class="portal-body">
+    <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
+    <div id="portal-demo-banner" class="portal-demo-banner d-none" role="status"></div>
+    <div id="preview-banner" class="portal-preview-banner d-none" role="status">
+      Pré-visualização: este portal não está publicado e não é indexado por buscadores.
+    </div>
+    <header class="portal-header">
+      <div class="container portal-header-inner">
+        <a class="portal-brand" id="portal-brand" href="/blog">
+          <img id="portal-logo" src="/assets/img/logo-mark.svg" alt="" />
+          <span
+            ><strong id="portal-name">Portal do condomínio</strong><small id="portal-slogan"></small
+          ></span>
+        </a>
+        <nav aria-label="Seções do portal" class="portal-nav">
+          <ul class="portal-menu" id="portal-menu"></ul>
+        </nav>
+        <div class="portal-user" id="portal-user"></div>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <div class="container py-5 text-center">
+        <div class="spinner-border" role="status"><span class="visually-hidden">Carregando…</span></div>
+      </div>
+    </main>
+    <footer class="portal-footer">
+      <div class="container">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <strong class="d-block text-white mb-1" id="footer-name"></strong>
+            <span id="footer-address"></span>
+          </div>
+          <div class="col-md-6 text-md-end" id="footer-contact"></div>
+        </div>
+        <hr class="border-secondary" />
+        <div class="d-flex flex-wrap justify-content-between gap-2 small">
+          <span
+            >Portal mantido com <a href="/">CondoSync</a>. Conteúdo fictício para demonstração.
+            <a href="/blog">Outros portais</a></span
+          >
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-light"
+            id="portal-theme"
+            aria-label="Alternar tema"
+          >
+            <i class="bi bi-circle-half" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </footer>
+    <script src="/vendor/chart.js/chart.umd.min.js"></script>
+    <script type="module" src="/blog/js/portal.js"></script>
+  </body>
+</html>
