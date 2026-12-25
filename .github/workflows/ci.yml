@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:comments
+      - run: npm audit --audit-level=moderate
+
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp docker/compose.env.example docker/compose.env
+      - run: docker compose --env-file docker/compose.env config --quiet
+      - run: docker compose --env-file docker/compose.env --profile proxy config --quiet
+      - run: docker build --tag condosync:ci .
+
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci_bootstrap
+          POSTGRES_PASSWORD: ci_bootstrap_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_bootstrap -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PG_ADMIN_URL: postgres://ci_bootstrap:ci_bootstrap_password@localhost:5432/postgres
+      CONDOSYNC_MIGRATOR_PASSWORD: ci_migrator_password
+      CONDOSYNC_APP_PASSWORD: ci_app_password
+      DATABASE_URL: postgres://condosync_app:ci_app_password@localhost:5432/condosync
+      MIGRATION_DATABASE_URL: postgres://condosync_migrator:ci_migrator_password@localhost:5432/condosync
+      TEST_DATABASE_URL: postgres://condosync_app:ci_app_password@localhost:5432/condosync_teste
+      TEST_MIGRATION_DATABASE_URL: postgres://condosync_migrator:ci_migrator_password@localhost:5432/condosync_teste
+      SESSION_SECRET: ci-session-secret-somente-para-testes-automatizados
+      CONDOSYNC_SKIP_DOTENV: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run db:setup
+      - run: npm run db:migrate
+      - run: npm run db:verify
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
