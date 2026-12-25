@@ -1,0 +1,77 @@
+# Testes
+
+## Estratégia
+
+| Nível | Ferramenta | Pasta | Banco |
+| --- | --- | --- | --- |
+| Unitário | `node:test` | `tests/unit` | Nenhum |
+| Integração, segurança e multicondomínio | `node:test` + supertest (app em memória) | `tests/integration` | `condosync_teste` |
+| End-to-end | Playwright (Chromium; desktop 1440×900, mobile 360×780 e 10 resoluções de 320×568 a 2560×1440) | `tests/e2e` | `condosync_teste`, migrado e populado pelo próprio `webServer` do Playwright |
+
+## Proteção do banco
+
+- Testes destrutivos só rodam quando o nome do banco casa com `condosync_teste` (ou `condosync_test_*`). `tests/helpers/context.js` chama `assertTestDatabase` para as duas URLs **ao ser importado**, antes de qualquer conexão; `scripts/db-test-prepare.js` faz o mesmo antes de migrar.
+- `tests/setup-env.js` força `NODE_ENV=test`, e `src/config/env.js` substitui `DATABASE_URL` por `TEST_DATABASE_URL` nesse modo (é obrigatório defini-la).
+- Cada suíte de integração começa com `resetDatabase()`: aplica migrations pendentes e executa `truncate ... restart identity cascade` em todas as tabelas, exceto `schema_migrations` e as de referência.
+- Os testes e2e nunca usam o banco principal: o `webServer` executa `db-test-prepare` e `db-seed` com `NODE_ENV=test` e sobe o servidor ligado a `condosync_teste`. Não rode `npm test` e `npm run test:e2e` ao mesmo tempo, porque a integração trunca o mesmo banco.
+
+## Executar
+
+```bash
+npm test            # db:test:prepare + unitários + integração
+npm run test:unit
+npm run test:integration
+npm run test:e2e    # sobe o servidor na porta 3101 (E2E_PORT) e executa desktop e mobile
+npm run screenshots # regenera docs/screenshots
+```
+
+Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`). Para usar um navegador já instalado, defina `E2E_BROWSER_CHANNEL=chrome` ou `msedge`. Não é preciso preparar o banco manualmente.
+
+## Suítes
+
+### Unitários (31 testes)
+
+| Arquivo | Cobertura |
+| --- | --- |
+| `documents.test.js` | CPF/CNPJ (validação, formatação, normalização), documentos fictícios válidos e determinísticos |
+| `dates.test.js` | Conversão de horário local de São Paulo para UTC (inclui virada de ano), ISO com fuso, datas inválidas, início da semana |
+| `slug-safety.test.js` | Geração de slug; trava de banco de teste (recusa `condosync`, bancos de outros projetos, nomes com injeção) |
+| `password.test.js` | Política de senha, scrypt com sal aleatório, hashes malformados, hash do token de sessão |
+| `config.test.js` | TLS do PostgreSQL (desligado, validação por padrão, recusa de desativar em produção), segredos de exemplo recusados em produção, padrões booleanos sem variáveis definidas |
+| `validators.test.js` | Textos, identificador ausente × inválido, contatos, CPF/CNPJ, data/hora, slug, `partialOf` e `strictObject` |
+
+### Integração (106 testes)
+
+| Arquivo | Cobertura |
+| --- | --- |
+| `auth.test.js` (10) | Cookie seguro, mensagem genérica de falha, 401/redirect, logout, expiração, CSRF, Origin, troca de senha com invalidação de sessões, ausência de hash nas respostas, rate limit de login |
+| `tenancy.test.js` (13) | IDOR em leitura/escrita, relações cruzadas rejeitadas pela aplicação (422) e pelo banco (23503), `condominio_id` no corpo, busca, gráficos, dashboard e relatórios sem vazamento, arquivos privados, perfis, condomínio inativo |
+| `crud.test.js` (12) | Ciclo completo, validação, 404, duplicidade por condomínio, paginação/busca/filtro/ordenação, vínculos e ocupação, equipes e empresas, inativação com dependências, reativação com conflito, PUT, auditoria |
+| `demo.test.js` (11) | Criação e isolamento entre visitantes, invisibilidade para a plataforma e o portal, bloqueios, cotas de registros e uploads, restauração, encerramento, limpeza de expirados; demonstração do portal como morador (voto só na cópia, isolamento entre visitantes, encerramento apaga a cópia) e como colaborador |
+| `portal.test.js` (15) | Habilitação de acesso (sem vínculo, sem e-mail, funcionário, outro condomínio, sem hash na resposta), login e logout, troca obrigatória de senha, CSRF, bloqueio de endpoints administrativos, conta desativada e pessoa inativa, voto válido e definitivo, duplicado (mesma sessão, nova sessão e voto administrativo), sigilo no painel e no histórico, gatilho de imutabilidade, 8 votos simultâneos da mesma pessoa (1 aceito), enquetes futura, encerrada, rascunho e inativa, público elegível, voto em outro condomínio, pessoa com vínculos de morador e colaborador, cadastro recriado com o mesmo CPF, CPF incluído ou corrigido depois do voto, opção de outra enquete (portal, painel e banco), anulação de voto administrativo seguida de novo voto, voto do portal não anulável, papel da aplicação sem permissão para alterar ou apagar votos do portal, auditoria e migrations |
+| `catalog.test.js` (6) | Sobre os dados fictícios completos dos três condomínios: todos os recursos CRUD com cada ordenação permitida (asc e desc), buscas com acento, aspas, `%` e `_`, paginação sem sobreposição, página além do fim, partição ativos/inativos, detalhe; ordenação por nome conferida com collation pt-BR; dashboard, todos os gráficos e todos os PDFs; indicadores do dashboard iguais aos totais das listagens e atualizados após cadastro, inativação e reativação |
+| `startup.test.js` (5) | Classificação de migrations pendentes, alteradas e desconhecidas; servidor em produção sobe com o banco atualizado e envia `max-age=0` para os arquivos do aplicativo (1 dia só para `/vendor`); recusa subir em produção com migration pendente ou alterada (adultera e restaura `schema_migrations` do banco de teste); em desenvolvimento sobe e registra o diagnóstico |
+| `security.test.js` (9) | SQL injection em busca, ordenação, filtros, ids e logins; campos não autorizados; escalonamento de privilégios; path traversal em mídia e estáticos; fixação de sessão; expiração ociosa, absoluta e por revogação no portal; CSRF e origem no portal; rate limit do login do portal; ausência de tokens, hashes e dados de terceiros |
+| `operations.test.js` (6) | Máquina de estados do chamado e histórico, cancelamento em cascata de agendamentos, saída de visita, votos administrativos (eleitor sem vínculo recusado, opção, duplicidade, anulação), enquete fechada ou inválida |
+| `uploads-public.test.js` (10) | Conversão para WebP, visibilidade pública/privada, conteúdo falso com extensão de imagem, SVG/GIF, finalidade, 413, imagem de outro condomínio; portal só com conteúdo publicado, sem dados pessoais, portais ocultos, SEO escapado, somente leitura |
+| `system.test.js` (9) | Health check, CSP e cabeçalhos, 404 JSON/HTML, arquivos sensíveis inacessíveis, OpenAPI (caminhos esperados, parâmetros declarados, sem `senha_hash`), séries de gráficos, PDFs válidos de todos os relatórios, dashboard por condomínio |
+
+### End-to-end (38 execuções: 36 aprovadas e 2 ignoradas de propósito — 13 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
+
+| Arquivo | Cobertura |
+| --- | --- |
+| `admin.spec.js` | Redirecionamento sem sessão, erro de login, fluxo demonstrativo completo (dashboard com gráficos, cadastro e busca de morador, detalhes do chamado, tema persistido no desktop, menu lateral e ausência de rolagem horizontal no mobile, encerramento com sessão invalidada, sem erros de console), restauração de dados |
+| `portal.spec.js` | Landing e lista de portais, navegação no portal (notícia, eventos, enquetes, gráfico), 404 de portal e de conteúdo |
+| `portal-area.spec.js` | Página de entrada (`noindex`, sem cadastro público, validação e erro genérico), morador da demonstração votando uma única vez com confirmação e histórico sem a opção, colaborador em tela de tablet (820×1180) com o painel bloqueado, e o fluxo administração → senha temporária → troca obrigatória → voto → "Voto secreto" no painel (somente desktop); todos verificam a ausência de rolagem horizontal |
+| `accessibility.spec.js` | Em 8 páginas públicas e do portal e no painel (dashboard, listagem, formulário), nos temas claro e escuro conforme a preferência do sistema: campos com rótulo, controles com nome acessível, imagens com `alt`, ids únicos, `lang`, `h1`, contraste WCAG AA (logotipos isentos), link "Pular para o conteúdo", ordem de foco no login, modal fechando com Esc, nenhum erro de console e nenhum recurso com resposta ≥ 400 |
+| `responsive.spec.js` | Em 320×568, 360×780, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080 e 2560×1440 percorre landing, login, portal (5 páginas) e as 24 páginas do painel (residencial e empresarial). Em cada página verifica: sem rolagem horizontal, nenhum elemento fora da tela (exceto em áreas roláveis próprias), títulos com no máximo 3 linhas (4 abaixo de 576 px) e gráficos com a largura do contêiner. Abaixo de 992 px, confere o menu em gaveta (≤ 86% da largura, fecha com Esc). Um segundo teste redimensiona a janela de 2560 a 320 px e de volta, em passos de 80 px e sem recarregar, verificando o deslocamento do conteúdo pelo menu, o fechamento da gaveta ao voltar ao desktop e o menu recolhível persistido |
+| `screenshots.spec.js` | Capturas para a documentação em desktop, tablet e smartphone, nos temas claro e escuro (somente projeto desktop) |
+
+## Qualidade estática
+
+- `npm run lint` — ESLint 9 (flat config) em servidor, scripts, frontend e testes.
+- `npm run format:check` — Prettier.
+- `npm run check:comments` — `scripts/check-comments.js` analisa JS (respeitando strings, templates e regex), CSS, HTML, SVG, SQL, YAML e Dockerfile e falha se houver comentários ou marcadores TODO/FIXME/XXX.
+- `npm run db:verify` — verificação estrutural do banco.
+
+Todos esses comandos rodam no workflow `.github/workflows/ci.yml`.

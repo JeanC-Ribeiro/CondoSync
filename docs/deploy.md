@@ -1,0 +1,159 @@
+# Deploy e configuração
+
+> Nenhuma publicação externa foi realizada. Este guia descreve como executar o CondoSync localmente, em containers ou em um servidor próprio.
+
+## Variáveis de ambiente
+
+Validadas na inicialização (`src/config/env.js`); valores inválidos impedem o servidor de subir. Em desenvolvimento são lidas de `.env` (ignorado pelo Git); `CONDOSYNC_SKIP_DOTENV=1` desativa a leitura do arquivo.
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | `development`, `test` ou `production` |
+| `PORT` / `HOST` | `3001` / `127.0.0.1` | Endereço de escuta (`0.0.0.0` em containers) |
+| `TRUST_PROXY` | `0` | Saltos de proxy confiáveis (ex.: `1` atrás de um proxy reverso) — afeta IP do rate limit e `Secure` |
+| `PUBLIC_URL` | `http://localhost:3001` | URL pública, usada em SEO, sitemap e verificação de origem |
+| `ADMIN_URL` | `http://localhost:3001/admin` | URL do painel |
+| `ALLOWED_ORIGINS` | localhost | Origens aceitas em requisições que alteram estado (separadas por vírgula) |
+| `DATABASE_URL` | — | Conexão do papel `condosync_app` (obrigatória) |
+| `MIGRATION_DATABASE_URL` | `DATABASE_URL` | Conexão do papel `condosync_migrator` |
+| `TEST_DATABASE_URL` / `TEST_MIGRATION_DATABASE_URL` | — | Banco de testes (obrigatório com `NODE_ENV=test`) |
+| `DATABASE_SSL` / `DATABASE_POOL_MAX` | `false` / `10` | TLS com o PostgreSQL e tamanho do pool |
+| `DATABASE_SSL_REJECT_UNAUTHORIZED` | `true` | Valida o certificado do servidor PostgreSQL; `false` é recusado em produção |
+| `DATABASE_SSL_CA_FILE` | — | Caminho de um certificado de autoridade (PEM) próprio do provedor, quando ele não for reconhecido pelo Node.js |
+| `SESSION_SECRET` | — | Chave HMAC das sessões, ≥ 32 caracteres (obrigatória) |
+| `SESSION_IDLE_MINUTES` / `SESSION_ABSOLUTE_HOURS` | `120` / `12` | Expiração de sessão |
+| `STORAGE_DRIVER` | `local` | `local` (disco) ou `database` (PostgreSQL) |
+| `STORAGE_LOCAL_DIR` | `storage/uploads` | Pasta dos uploads com driver local |
+| `UPLOAD_MAX_BYTES` | `3145728` | Tamanho máximo por arquivo |
+| `DEMO_ENABLED` | `true` | Habilita o ambiente demonstrativo |
+| `DEMO_SESSION_MINUTES` | `120` | Duração de cada sessão demonstrativa |
+| `DEMO_MAX_ACTIVE_SESSIONS` | `60` | Sessões demonstrativas simultâneas |
+| `DEMO_MAX_CREATIONS` / `DEMO_MAX_UPLOADS` / `DEMO_MAX_UPLOAD_BYTES` | `150` / `12` / `15728640` | Cotas por sessão |
+| `DEMO_CLEANUP_INTERVAL_MINUTES` | `10` | Intervalo da limpeza automática |
+| `RATE_LIMIT_MULTIPLIER` | `1` | Multiplicador dos limites; somente fora de produção |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`, `silent` |
+
+## Banco de dados
+
+```bash
+PG_ADMIN_URL=postgres://ADMIN:SENHA@HOST:5432/postgres npm run db:setup -- --write-env
+npm run db:migrate
+npm run db:verify
+npm run db:seed          # opcional: condomínios fictícios de exemplo
+npm run admin:create -- --email admin@exemplo.com --nome "Administrador" --papel plataforma
+```
+
+- `db:setup` é idempotente: cria papéis e bancos que faltam e reaplica privilégios. As senhas podem ser fornecidas por `CONDOSYNC_MIGRATOR_PASSWORD` e `CONDOSYNC_APP_PASSWORD`; caso contrário, são geradas. `--write-env` grava o `.env` apenas quando ambos os papéis foram criados agora.
+- Migrations nunca rodam automaticamente ao iniciar o servidor; execute `db:migrate` em cada deploy.
+- `admin:create` pede a senha sem eco no terminal; em execução não interativa usa `ADMIN_PASSWORD` ou `--gerar-senha` (exibida uma única vez). `admin:password` redefine a senha de uma conta existente e `admin:list` lista as contas sem expor segredos. Detalhes em [acesso-administrativo.md](acesso-administrativo.md).
+
+### Portas locais e convivência com outros projetos
+
+| Uso | Porta |
+| --- | --- |
+| Servidor de desenvolvimento (`npm run dev`) | 3001 (`PORT`) |
+| Servidor dos testes e2e (Playwright) | 3101 (`E2E_PORT`) |
+| PostgreSQL do cluster local | 5433 |
+
+A porta 3000 fica livre para outros projetos locais. O Playwright não reaproveita servidores já em execução (`reuseExistingServer: false`): se a porta 3101 estiver ocupada, o teste falha em vez de usar outra aplicação. Ao mudar `PORT`, atualize também `PUBLIC_URL`, `ADMIN_URL` e `ALLOWED_ORIGINS`, porque a verificação de origem das requisições com escrita depende deles.
+
+Cookies em `localhost` não são separados por porta. Por isso os cookies têm nomes próprios: `condosync_sid` (painel) e `condosync_portal_sid` (área de moradores e colaboradores) em desenvolvimento, `__Host-condosync_sid` e `__Host-condosync_portal_sid` em produção. São os únicos cookies do CondoSync; os tokens CSRF trafegam no cabeçalho `X-CSRF-Token`. Preferências de interface (tema, condomínio selecionado e menu) ficam no `localStorage` com prefixo `condosync-`, que é isolado por origem (inclui a porta). Ao trocar de porta, essas preferências recomeçam.
+
+### Cluster local isolado (desenvolvimento)
+
+Quando não houver credenciais de um servidor PostgreSQL existente, `npm run local-db:start` inicializa e sobe um cluster exclusivo do projeto em `.local/pgdata` (porta 5433), usando os binários do PostgreSQL instalados, sem alterar serviços ou configurações globais. `local-db:stop` e `local-db:status` controlam o cluster.
+
+## Docker Compose
+
+```bash
+cp docker/compose.env.example docker/compose.env
+docker compose --env-file docker/compose.env up --build
+```
+
+Serviços:
+
+1. `db` — PostgreSQL 16 com volume `db-data`; o superusuário do container (`condosync_bootstrap`) é usado apenas pelo passo de preparação.
+2. `setup` — executa `db-setup`, `db-migrate up` e `db-seed` e termina.
+3. `app` — imagem de produção (`NODE_ENV=production`, usuário não root, `HEALTHCHECK` em `/healthz`) com volume `uploads`, publicada somente em `127.0.0.1:3001` (inacessível de outras máquinas sem o proxy). `stop_grace_period: 15s` dá tempo ao encerramento controlado.
+4. `proxy` (perfil opcional) — Caddy 2 com certificado automático (Let's Encrypt), HTTP/3, compressão zstd/gzip, HSTS, limite de 20 MB no corpo das requisições e redirecionamento de `www`. Configuração em `docker/Caddyfile`; certificados no volume `caddy-data`.
+
+Para publicar com HTTPS, defina `CONDOSYNC_DOMAIN`, `ACME_EMAIL` e `PUBLIC_URL=https://<domínio>` em `docker/compose.env`, aponte o DNS do domínio para o servidor e suba com o perfil:
+
+```bash
+docker compose --env-file docker/compose.env --profile proxy up -d --build
+```
+
+O PostgreSQL não publica portas: só os containers da mesma rede o alcançam. `TRUST_PROXY=1` faz a aplicação usar o IP real do cliente informado pelo proxy (rate limiting e auditoria); mantenha esse valor somente quando houver exatamente um proxy à frente.
+
+Com `NODE_ENV=production` os cookies de sessão são `Secure`: navegadores aceitam esses cookies em `http://localhost` (comportamento verificado com o servidor em modo produção numa porta local), mas em qualquer outro endereço é necessário HTTPS. O servidor recusa iniciar em produção com o `SESSION_SECRET` de exemplo de `.env.example` ou de `docker/compose.env.example`.
+
+O Compose conecta a aplicação ao PostgreSQL pela rede interna dos containers, sem TLS (`DATABASE_SSL` desligado). Para um banco gerenciado externo, use `DATABASE_SSL=true` e, se necessário, `DATABASE_SSL_CA_FILE`.
+
+## Produção (servidor próprio)
+
+1. Node.js 20 LTS e PostgreSQL 15+; `npm ci --omit=dev`.
+2. `NODE_ENV=production`, `SESSION_SECRET` aleatório (por exemplo `openssl rand -base64 48`), `PUBLIC_URL`/`ADMIN_URL`/`ALLOWED_ORIGINS` com o domínio HTTPS.
+3. Proxy reverso com TLS (nginx, Caddy) encaminhando para `HOST:PORT`, com `TRUST_PROXY=1`. A aplicação não comprime respostas: ative gzip, zstd ou brotli no proxy (o CSS do Bootstrap e o Chart.js somam cerca de 450 KB sem compressão; o `docker/Caddyfile` já faz isso). Em produção, `/vendor` é servido com `max-age=1 dia`; os arquivos do próprio aplicativo (`/assets`, `/admin/js`, `/blog/js`) usam `max-age=0` com ETag, porque as URLs não têm versão e um cache longo manteria JavaScript antigo misturado com o novo depois de uma atualização. Não configure cache longo para esses caminhos no proxy.
+4. Banco PostgreSQL com TLS: `DATABASE_SSL=true`, mantendo `DATABASE_SSL_REJECT_UNAUTHORIZED=true`. Não coloque `sslmode` na URL: os parâmetros da URL têm precedência sobre essas variáveis no driver `pg`.
+5. `STORAGE_DRIVER=local` com diretório persistente e backup, ou `database` para manter tudo no PostgreSQL.
+6. Backups regulares do banco (`pg_dump`) e do diretório de uploads, guardados fora do diretório do projeto, com acesso restrito e, de preferência, criptografados: o dump contém hashes de senha e a relação entre votantes e escolhas.
+7. Domínio próprio apontando para o proxy (registro A/AAAA ou CNAME), com certificado emitido pelo proxy (por exemplo, Let's Encrypt no Caddy). `PUBLIC_URL`, `ADMIN_URL` e `ALLOWED_ORIGINS` precisam usar exatamente esse domínio com `https://`.
+8. Processo supervisionado (systemd, PM2 ou orquestrador). A limpeza das sessões demonstrativas roda dentro do processo; `npm run demo:cleanup` permite executá-la externamente (ex.: cron) ou ela pode ser desativada com `DEMO_ENABLED=false`.
+9. O rate limiting é mantido em memória: para várias instâncias, prefira uma instância única ou aceite contagens por instância.
+
+## Inicialização e encerramento
+
+- O servidor **não aplica migrations**. Antes de abrir a porta, ele compara `schema_migrations` com os arquivos de `db/migrations`, só com leitura e pelo papel da aplicação. Em produção, migration pendente, alterada depois de aplicada ou presente só no banco impede a inicialização: o processo registra `migrations_inconsistentes` com os nomes e termina com código 1. Em desenvolvimento e teste, o mesmo diagnóstico aparece como aviso e o servidor sobe. Fluxo de atualização: backup → `npm run db:migrate` (papel migrator) → reiniciar a aplicação.
+- `/healthz` e `/api/v1/health` respondem 200 com o banco acessível e 503 sem ele; o `HEALTHCHECK` do Dockerfile e o Caddy usam `/healthz`.
+- Em `SIGTERM` ou `SIGINT`, o servidor para de aceitar conexões, fecha as conexões ociosas, aguarda as requisições em andamento, encerra o pool do PostgreSQL e sai; se algo travar, sai com código 1 depois de 10 segundos.
+
+## Arquitetura de publicação e domínios
+
+```
+internet ──443──► proxy (Caddy: TLS, compressão, HSTS)
+                    │  rede interna
+                    ▼
+                  app :3001 (Node, usuário não root) ──► PostgreSQL :5432 (sem porta publicada)
+                    │
+                    └── volume uploads
+```
+
+- Um domínio atende tudo: `/` (apresentação), `/admin` (painel), `/blog/<slug>` (portais), `/api/v1` (API usada pelo painel e pelo portal). A API precisa ser alcançável pelo navegador, mas toda rota de dados exige sessão, vínculo com o condomínio e CSRF.
+- **Subdomínios**: para separar painel e portal (por exemplo, `admin.exemplo.com` e `portal.exemplo.com`), crie um bloco por subdomínio no Caddyfile apontando para o mesmo `app:3001` e inclua as duas origens em `ALLOWED_ORIGINS`. Os cookies `__Host-` ficam presos ao host que os criou, então a sessão do painel não vale no subdomínio do portal, o que é o comportamento desejado. Subdomínio por condomínio (`aurora.exemplo.com`) não é suportado: o portal é resolvido pelo caminho `/blog/<slug>`.
+- Registros DNS: A/AAAA do domínio (e de cada subdomínio) para o IP do servidor; portas 80 e 443 abertas para o emissor do certificado.
+
+## Backups e restauração
+
+Política recomendada:
+
+- `pg_dump` diário em formato custom, com retenção de 7 diários e 4 semanais, mais uma cópia do volume `uploads` (ou nada além do dump, com `STORAGE_DRIVER=database`).
+- Arquivos fora do servidor e fora do diretório do projeto, criptografados (por exemplo, `gpg --symmetric` ou `age`) e com acesso restrito: o dump contém hashes de senha, dados pessoais fictícios ou reais e a relação entre votantes e escolhas.
+- Teste de restauração periódico num banco descartável.
+
+Backup com o Compose (o superusuário do container só existe dentro da rede interna):
+
+```bash
+docker compose --env-file docker/compose.env exec -T db \
+  pg_dump -U condosync_bootstrap -d condosync -Fc > condosync-$(date +%F).dump
+docker run --rm -v condosync_uploads:/dados -v "$PWD":/destino alpine \
+  tar czf /destino/uploads-$(date +%F).tar.gz -C /dados .
+```
+
+Restauração:
+
+1. Pare a aplicação: `docker compose stop app`.
+2. Restaure num banco novo e confira antes de trocar: `createdb -U condosync_bootstrap -O condosync_migrator condosync_restaurado` e `pg_restore -U condosync_bootstrap -d condosync_restaurado --no-owner --role=condosync_migrator arquivo.dump` (comandos executados com `docker compose exec -T db`).
+3. Rode `npm run db:verify` apontando `DATABASE_URL`/`MIGRATION_DATABASE_URL` para o banco restaurado; as permissões do papel `condosync_app` são reaplicadas por `npm run db:setup` se necessário.
+4. Renomeie os bancos (`alter database condosync rename to condosync_antigo; alter database condosync_restaurado rename to condosync;`), restaure o volume `uploads` e suba a aplicação. Só apague o banco antigo depois de validar.
+
+Esses comandos não foram executados neste ambiente (sem Docker). O procedimento equivalente com `pg_dump`/`pg_restore` locais foi ensaiado na auditoria técnica: dump do banco de desenvolvimento restaurado num banco de teste descartável, com `db:verify` e contagens conferidos.
+
+## Integração contínua
+
+`.github/workflows/ci.yml` executa, em push para `main` e em pull requests:
+
+1. **qualidade** — `npm ci`, lint, Prettier, verificação de comentários e `npm audit`;
+2. **imagem** — valida o Compose com e sem o perfil `proxy` (`docker compose config`) e constrói a imagem (`docker build`), sem publicar;
+3. **testes** — PostgreSQL 16 como serviço, `db:setup`, `db:migrate`, `db:verify`, `npm test`, instalação do Chromium e `test:e2e` (o servidor dos testes e2e migra e popula o banco `condosync_teste` antes de subir); relatórios do Playwright são anexados em caso de falha.
+
+O workflow está pronto, mas só será executado quando o repositório for publicado no GitHub.
