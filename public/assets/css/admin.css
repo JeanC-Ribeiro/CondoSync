@@ -779,7 +779,7 @@ html:not(.layout-ready) .main-area {
 .login-hero h1 {
   max-width: 620px;
   margin: 0 0 1rem;
-  font-size: clamp(1.75rem, 0.9rem + 1.7vw, 2.75rem);
+  font-size: clamp(1.75rem, 0.8rem + 1.6vw, 2.75rem);
   text-wrap: balance;
   font-weight: 750;
   line-height: 1.12;
@@ -789,12 +789,6 @@ html:not(.layout-ready) .main-area {
 
 .login-hero h1 span {
   color: var(--cs-teal-soft);
-}
-
-@media (max-width: 399.98px) {
-  .login-hero h1 {
-    font-size: 1.4rem;
-  }
 }
 
 .login-hero ul {
@@ -1048,6 +1042,12 @@ html:not(.layout-ready) .main-area {
 
   .data-table.responsive-cards tbody td.actions::before {
     content: none;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .login-hero h1 {
+    font-size: 1.3rem;
   }
 }
 
