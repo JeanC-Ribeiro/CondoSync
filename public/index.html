@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CondoSync — Smart Condominium Management</title>
+    <meta
+      name="description"
+      content="Plataforma de gestão para condomínios residenciais, empresariais e mistos: moradores, empresas, visitas, chamados, agendamentos, alertas, comunicação e portal público."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CondoSync — Smart Condominium Management" />
+    <meta
+      property="og:description"
+      content="Gestão integrada para condomínios residenciais, empresariais e mistos."
+    />
+    <meta property="og:image" content="/assets/img/og-condosync.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+  </head>
+  <body class="site-body">
+    <a class="visually-hidden-focusable" href="#conteudo">Pular para o conteúdo</a>
+    <nav class="navbar navbar-expand-md site-nav" aria-label="Navegação principal">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <img src="/assets/img/logo-mark.svg" alt="" class="brand-mark" />
+          <span class="brand-name">Condo<span>Sync</span></span>
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#nav-links"
+          aria-controls="nav-links"
+          aria-expanded="false"
+          aria-label="Abrir navegação"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav-links">
+          <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
+            <li class="nav-item"><a class="nav-link" href="#recursos">Recursos</a></li>
+            <li class="nav-item"><a class="nav-link" href="/blog">Portais</a></li>
+            <li class="nav-item"><a class="nav-link" href="/api/docs">API</a></li>
+            <li class="nav-item">
+              <a class="btn btn-primary ms-md-2" href="/admin/login">Acessar painel</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <main id="conteudo">
+      <header class="hero">
+        <div class="container">
+          <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-7">
+              <span class="badge rounded-pill text-bg-light mb-3">Smart Condominium Management</span>
+              <h1>Toda a gestão do condomínio <span>sincronizada</span> em um só lugar.</h1>
+              <p class="lead my-4">
+                Moradores, empresas, visitantes, chamados, agendamentos, alertas e comunicação para
+                condomínios residenciais, empresariais e mistos — com isolamento total entre condomínios.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-accent btn-lg" href="/admin/login"
+                  ><i class="bi bi-play-circle me-2" aria-hidden="true"></i>Explorar a demonstração</a
+                >
+                <a class="btn btn-outline-light btn-lg" href="/blog">Ver portais públicos</a>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="hero-panel" aria-hidden="true">
+                <div class="row g-2">
+                  <div class="col-4">
+                    <div class="mini-kpi"><strong>48</strong><span>moradores</span></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="mini-kpi"><strong>12</strong><span>chamados</span></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="mini-kpi"><strong>3</strong><span>presentes</span></div>
+                  </div>
+                </div>
+                <div class="hero-bars">
+                  <span class="h-40"></span><span class="h-60"></span><span class="h-45"></span
+                  ><span class="h-75"></span><span class="h-55"></span><span class="h-90"></span
+                  ><span class="h-70"></span><span class="h-100"></span>
+                </div>
+                <p class="small text-white-50 mt-3 mb-0">Ilustração do painel com dados fictícios.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="section" id="recursos" aria-labelledby="recursos-titulo">
+        <div class="container">
+          <div class="text-center mb-5">
+            <h2 class="section-title" id="recursos-titulo">Módulos integrados</h2>
+            <p class="text-body-secondary mx-auto mb-0">
+              Cada módulo conversa com os demais: um chamado gera agendamentos, alertas e indicadores; uma
+              empresa ocupa salas e recebe visitantes.
+            </p>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+                <h3 class="h5">Moradores e visitas</h3>
+                <p class="text-body-secondary mb-0">
+                  Residências, vínculos, controle de entrada e saída, gráfico semanal e relatório de visitas
+                  por unidade.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-tools" aria-hidden="true"></i></div>
+                <h3 class="h5">Chamados e agenda</h3>
+                <p class="text-body-secondary mb-0">
+                  Fluxo de status com histórico, serviços, prestadores, calendário e agenda semanal em PDF.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+                <h3 class="h5">Equipes e alertas</h3>
+                <p class="text-body-secondary mb-0">
+                  Funcionários, setores, equipes, alertas por prioridade e relatório de atividades
+                  administrativas.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></div>
+                <h3 class="h5">Comunicação</h3>
+                <p class="text-body-secondary mb-0">
+                  Notícias, eventos e enquetes com resultados em gráfico e relatório consolidado.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-buildings" aria-hidden="true"></i></div>
+                <h3 class="h5">Módulo empresarial</h3>
+                <p class="text-body-secondary mb-0">
+                  Empresas, salas comerciais, colaboradores e visitantes empresariais.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+              <div class="feature-card">
+                <div class="feature-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
+                <h3 class="h5">Segurança multicondomínio</h3>
+                <p class="text-body-secondary mb-0">
+                  Vínculo verificado a cada requisição, chaves compostas no banco, sessões seguras e CSRF.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section pt-0" aria-labelledby="tipos-titulo">
+        <div class="container">
+          <h2 class="section-title text-center mb-4" id="tipos-titulo">Para cada tipo de condomínio</h2>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="type-card">
+                <h3 class="h5"><i class="bi bi-house-door me-2" aria-hidden="true"></i>Residencial</h3>
+                <ul>
+                  <li>Moradores e residências</li>
+                  <li>Visitas e entregas</li>
+                  <li>Áreas comuns e eventos</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="type-card">
+                <h3 class="h5"><i class="bi bi-building me-2" aria-hidden="true"></i>Empresarial</h3>
+                <ul>
+                  <li>Empresas e salas</li>
+                  <li>Colaboradores</li>
+                  <li>Visitantes corporativos</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="type-card">
+                <h3 class="h5"><i class="bi bi-shop me-2" aria-hidden="true"></i>Misto</h3>
+                <ul>
+                  <li>Torres residenciais</li>
+                  <li>Boulevard comercial</li>
+                  <li>Gestão unificada</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container d-flex flex-wrap justify-content-between gap-3">
+        <span
+          >CondoSync — reconstrução independente de um projeto acadêmico colaborativo. Todos os dados exibidos
+          são fictícios.</span
+        >
+        <span
+          ><a href="/blog">Portais</a> · <a href="/api/docs">Documentação da API</a> ·
+          <a href="/admin/login">Painel</a></span
+        >
+      </div>
+    </footer>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

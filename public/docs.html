@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentação da API — CondoSync</title>
+    <meta name="description" content="Documentação OpenAPI da API REST do CondoSync." />
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <script src="/assets/js/theme.js"></script>
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/vendor/swagger-ui/swagger-ui.css" />
+  </head>
+  <body class="site-body">
+    <nav class="navbar site-nav" aria-label="Navegação">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <img src="/assets/img/logo-mark.svg" alt="" class="brand-mark" />
+          <span class="brand-name">Condo<span>Sync</span></span>
+          <span class="text-body-secondary fw-normal ms-2">API v1</span>
+        </a>
+        <a class="btn btn-outline-primary btn-sm" href="/api/v1/openapi.json">openapi.json</a>
+      </div>
+    </nav>
+    <main class="container py-4">
+      <div class="alert alert-info small">
+        As rotas autenticadas usam o cookie de sessão HttpOnly emitido em
+        <code>POST /api/v1/auth/login</code>. Operações de escrita exigem o cabeçalho
+        <code>X-CSRF-Token</code> retornado no login e em <code>GET /api/v1/auth/me</code>.
+      </div>
+      <div class="swagger-wrapper" id="swagger-ui"></div>
+    </main>
+    <script src="/vendor/swagger-ui/swagger-ui-bundle.js"></script>
+    <script src="/assets/js/docs.js"></script>
+  </body>
+</html>

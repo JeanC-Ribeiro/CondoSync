@@ -1,0 +1,229 @@
+.site-body {
+  background: var(--bs-body-bg);
+}
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.site-nav .nav-link {
+  font-weight: 500;
+}
+
+.hero {
+  position: relative;
+  padding: 5rem 0 4rem;
+  overflow: hidden;
+  color: #e2e8f0;
+  background:
+    radial-gradient(circle at 80% 0%, rgb(20 184 166 / 30%), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(15 76 92 / 60%), transparent 50%),
+    linear-gradient(135deg, #0b1f3a, #0f3346 65%, #0f4c5c);
+}
+
+.hero h1 {
+  font-size: clamp(1.85rem, 1rem + 2.6vw, 3.25rem);
+  text-wrap: balance;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #fff;
+}
+
+.hero h1 span {
+  color: var(--cs-teal-soft);
+}
+
+.hero .lead {
+  max-width: 620px;
+  color: #cbd5e1;
+}
+
+.hero-panel {
+  padding: 1.25rem;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1.25rem;
+  box-shadow: 0 30px 80px rgb(2 6 23 / 45%);
+}
+
+.hero-panel .mini-kpi {
+  padding: 0.9rem;
+  background: rgb(255 255 255 / 6%);
+  border-radius: 0.85rem;
+}
+
+.hero-panel .mini-kpi strong {
+  display: block;
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.hero-panel .mini-kpi span {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.hero-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 120px;
+  padding-top: 1rem;
+}
+
+.hero-bars span {
+  flex: 1;
+  background: linear-gradient(180deg, var(--cs-teal-soft), var(--cs-teal-strong));
+  border-radius: 6px 6px 2px 2px;
+  opacity: 0.85;
+}
+
+.section {
+  padding: 4.5rem 0;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.feature-card {
+  height: 100%;
+  padding: 1.5rem;
+  background: var(--cs-surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--cs-radius);
+  box-shadow: var(--cs-shadow);
+}
+
+.feature-card .feature-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  color: #0f766e;
+  background: rgb(20 184 166 / 14%);
+  border-radius: 14px;
+}
+
+[data-bs-theme='dark'] .feature-card .feature-icon {
+  color: #5eead4;
+}
+
+.type-card {
+  height: 100%;
+  padding: 1.75rem;
+  color: #e2e8f0;
+  background: linear-gradient(160deg, #0f2f45, #0b1f3a);
+  border-radius: var(--cs-radius);
+}
+
+.type-card h3 {
+  color: #fff;
+}
+
+.type-card ul {
+  padding-left: 1.1rem;
+  margin: 0;
+  color: #cbd5e1;
+}
+
+.site-footer {
+  padding: 2.5rem 0;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.portal-list-card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: var(--cs-surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--cs-radius);
+  box-shadow: var(--cs-shadow);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.portal-list-card:hover,
+.portal-list-card:focus-visible {
+  color: inherit;
+  transform: translateY(-3px);
+  box-shadow: var(--cs-shadow-lg);
+}
+
+.portal-list-card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+}
+
+.error-page {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  text-align: center;
+}
+
+.error-page .code {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cs-teal);
+}
+
+.swagger-wrapper .swagger-ui .topbar {
+  display: none;
+}
+
+[data-bs-theme='dark'] .swagger-wrapper {
+  padding: 1rem;
+  background: #fff;
+  border-radius: var(--cs-radius);
+}
+
+.hero-bars .h-40 {
+  height: 40%;
+}
+
+.hero-bars .h-45 {
+  height: 45%;
+}
+
+.hero-bars .h-55 {
+  height: 55%;
+}
+
+.hero-bars .h-60 {
+  height: 60%;
+}
+
+.hero-bars .h-70 {
+  height: 70%;
+}
+
+.hero-bars .h-75 {
+  height: 75%;
+}
+
+.hero-bars .h-90 {
+  height: 90%;
+}
+
+.hero-bars .h-100 {
+  height: 100%;
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CondoSync">
+  <defs>
+    <linearGradient id="cs-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F4C5C"/>
+      <stop offset="1" stop-color="#0B1F3A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#cs-g)"/>
+  <path d="M32 9a23 23 0 0 1 21.3 14.3" fill="none" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M54.6 15.6l-1.3 7.7-7.5-2.2" fill="none" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 55a23 23 0 0 1-21.3-14.3" fill="none" stroke="#5EEAD4" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M9.4 48.4l1.3-7.7 7.5 2.2" fill="none" stroke="#5EEAD4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 46V27l9-5v24M29 46V18l15 7v21" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M34 28h5M34 34h5M34 40h5M23 32h2M23 38h2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
