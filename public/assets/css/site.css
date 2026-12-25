@@ -27,7 +27,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(1.85rem, 1rem + 2.6vw, 3.25rem);
+  font-size: clamp(1.85rem, 1rem + 2.3vw, 3.25rem);
   text-wrap: balance;
   font-weight: 800;
   line-height: 1.08;

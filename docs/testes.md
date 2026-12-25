@@ -67,6 +67,8 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | `responsive.spec.js` | Em 320×568, 360×780, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080 e 2560×1440 percorre landing, login, portal (5 páginas) e as 24 páginas do painel (residencial e empresarial). Em cada página verifica: sem rolagem horizontal, nenhum elemento fora da tela (exceto em áreas roláveis próprias), títulos com no máximo 3 linhas (4 abaixo de 576 px) e gráficos com a largura do contêiner. Abaixo de 992 px, confere o menu em gaveta (≤ 86% da largura, fecha com Esc). Um segundo teste redimensiona a janela de 2560 a 320 px e de volta, em passos de 80 px e sem recarregar, verificando o deslocamento do conteúdo pelo menu, o fechamento da gaveta ao voltar ao desktop e o menu recolhível persistido |
 | `screenshots.spec.js` | Capturas para a documentação em desktop, tablet e smartphone, nos temas claro e escuro (somente projeto desktop) |
 
+Diferença entre plataformas: a pilha de fontes usa a fonte do sistema quando a Inter não está instalada. No Windows ela é a Segoe UI; no Ubuntu da CI, uma fonte bem mais larga (DejaVu Sans). Na primeira execução da CI, os títulos de destaque da página inicial e do login quebraram em uma linha a mais em 320, 1024, 1280 e 1366 px. Os tamanhos desses dois títulos foram ajustados (inclinação menor no `clamp` e 1,4rem no login abaixo de 400 px) e validados com Segoe UI, Arial e Verdana, esta última tão larga quanto a DejaVu Sans, sem alterar o critério do teste.
+
 ## Qualidade estática
 
 - `npm run lint` — ESLint 9 (flat config) em servidor, scripts, frontend e testes.
