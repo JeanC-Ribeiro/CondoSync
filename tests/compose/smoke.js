@@ -7,6 +7,9 @@ const BASE_URL = process.env.SMOKE_BASE_URL ?? 'http://localhost:3001';
 const STATE_FILE = process.env.SMOKE_STATE_FILE;
 const ADMIN = { email: process.env.SMOKE_ADMIN_EMAIL, senha: process.env.SMOKE_ADMIN_PASSWORD };
 const PORTAIS = ['business-tower', 'residencial-aurora', 'urban-life'];
+const PORTAL_SLUG = 'residencial-aurora';
+const PUBLIC_API = `/api/v1/publico/condominios/${PORTAL_SLUG}`;
+const PORTAL_API = `/api/v1/portal/${PORTAL_SLUG}`;
 const SEED_DIR = path.resolve(import.meta.dirname, '..', '..', 'public', 'assets', 'seed');
 const FOTOS = fs.readdirSync(SEED_DIR).filter((file) => file.startsWith('foto-'));
 
@@ -52,12 +55,34 @@ function createClient() {
     data: async (method, url, status = 200, options = {}) =>
       (await (await expectStatus(method, url, status, options)).json()).data,
     bytes: async (url) => Buffer.from(await (await expectStatus('GET', url, 200)).arrayBuffer()),
+    loadPortalSession: async (slug) => {
+      const { data } = await (await expectStatus('GET', `/api/v1/portal/${slug}/sessao`, 200)).json();
+      csrfToken = data?.csrfToken ?? null;
+      return data;
+    },
     loadSession: async () => {
       const { data } = await (await expectStatus('GET', '/api/v1/auth/me', 200)).json();
       csrfToken = data.csrfToken;
       return data;
     },
   };
+}
+
+function readState() {
+  return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+}
+
+function mergeState(values) {
+  const current = fs.existsSync(STATE_FILE) ? readState() : {};
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ ...current, ...values }), { mode: 0o600 });
+}
+
+async function loginAdmin() {
+  const client = createClient();
+  await client.status('POST', '/api/v1/auth/login', 200, { json: ADMIN });
+  const session = await client.loadSession();
+  const { id } = session.condominios.find((item) => item.slug === PORTAL_SLUG);
+  return { client, tenant: `/api/v1/condominios/${id}` };
 }
 
 async function step(name, action) {
@@ -135,11 +160,7 @@ async function checkDemo() {
 }
 
 async function createPersistentImage() {
-  const client = createClient();
-  await client.status('POST', '/api/v1/auth/login', 200, { json: ADMIN });
-  const session = await client.loadSession();
-  const { id } = session.condominios.find((item) => item.slug === 'residencial-aurora');
-  const tenant = `/api/v1/condominios/${id}`;
+  const { client, tenant } = await loginAdmin();
   const image = await client.data('POST', `${tenant}/arquivos`, 201, { form: imageForm('noticia') });
   const noticia = await client.data('POST', `${tenant}/noticias`, 201, {
     json: {
@@ -150,19 +171,83 @@ async function createPersistentImage() {
       imagem_arquivo_id: image.id,
     },
   });
-  const state = { slug: noticia.slug, url: image.url, hash: sha256(await createClient().bytes(image.url)) };
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state));
+  const hash = sha256(await createClient().bytes(image.url));
+  mergeState({ noticia: { id: noticia.id, slug: noticia.slug, url: image.url, hash } });
 }
 
 async function checkPersistentImage() {
-  const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+  const { noticia: expected } = readState();
   const client = createClient();
-  const noticia = await client.data(
-    'GET',
-    `/api/v1/publico/condominios/residencial-aurora/noticias/${state.slug}`
+  const noticia = await client.data('GET', `${PUBLIC_API}/noticias/${expected.slug}`);
+  assert.equal(noticia.imagem_url, expected.url);
+  assert.equal(sha256(await client.bytes(expected.url)), expected.hash);
+}
+
+async function checkReports() {
+  const { client, tenant } = await loginAdmin();
+  const [enquete] = await client.data('GET', `${tenant}/enquetes?pageSize=1`);
+  for (const report of [
+    'ocupacao-unidades',
+    'moradores-por-unidade',
+    `enquete-resultados.pdf?enquete_id=${enquete.id}`,
+  ]) {
+    const url = `${tenant}/relatorios/${report.includes('.pdf') ? report : `${report}.pdf`}`;
+    const pdf = await client.bytes(url);
+    assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+    assert.match(pdf.subarray(-16).toString('latin1'), /%%EOF/);
+  }
+  await client.status('POST', '/api/v1/auth/logout', 204);
+  await client.status('GET', '/api/v1/auth/me', 401);
+}
+
+async function loginPortal(email, senha) {
+  const client = createClient();
+  await client.status('POST', `${PORTAL_API}/login`, 200, { json: { email, senha } });
+  await client.loadPortalSession(PORTAL_SLUG);
+  return client;
+}
+
+async function castVote() {
+  const { client: admin, tenant } = await loginAdmin();
+  const enquete = (await createClient().data('GET', `${PUBLIC_API}/enquetes`)).find(
+    (item) => item.situacao === 'aberta'
   );
-  assert.equal(noticia.imagem_url, state.url);
-  assert.equal(sha256(await client.bytes(state.url)), state.hash);
+  const moradores = await admin.data('GET', `${tenant}/moradores?pageSize=100`);
+  const senha = `Voto${crypto.randomBytes(8).toString('hex')}9A`;
+  for (const morador of moradores) {
+    const acesso = await admin.data('POST', `${tenant}/moradores/${morador.id}/portal`);
+    const temporario = await loginPortal(acesso.email, acesso.senha_temporaria);
+    await temporario.status('POST', `${PORTAL_API}/senha`, 204, {
+      json: { senha_atual: acesso.senha_temporaria, nova_senha: senha },
+    });
+    const client = await loginPortal(acesso.email, senha);
+    const participacoes = await client.data('GET', `${PORTAL_API}/participacoes`);
+    if (participacoes.some((item) => item.enquete_id === enquete.id)) continue;
+    const voto = { opcao_id: enquete.opcoes[0].id };
+    await client.status('POST', `${PORTAL_API}/enquetes/${enquete.id}/votos`, 201, { json: voto });
+    mergeState({ voto: { email: acesso.email, senha, enqueteId: enquete.id, ...voto } });
+    return;
+  }
+  assert.fail('nenhum morador elegível sem voto na enquete aberta');
+}
+
+async function checkVote() {
+  const { voto } = readState();
+  const client = await loginPortal(voto.email, voto.senha);
+  const participacoes = await client.data('GET', `${PORTAL_API}/participacoes`);
+  assert.equal(participacoes.filter((item) => item.enquete_id === voto.enqueteId).length, 1);
+  await client.status('POST', `${PORTAL_API}/enquetes/${voto.enqueteId}/votos`, 409, {
+    json: { opcao_id: voto.opcao_id },
+  });
+  await client.status('POST', `${PORTAL_API}/logout`, 204);
+  assert.equal(await client.loadPortalSession(PORTAL_SLUG), null);
+}
+
+async function discardPublication() {
+  const { client, tenant } = await loginAdmin();
+  const { noticia } = readState();
+  await client.status('DELETE', `${tenant}/noticias/${noticia.id}`, 200);
+  await createClient().status('GET', `${PUBLIC_API}/noticias/${noticia.slug}`, 404);
 }
 
 const PHASES = {
@@ -172,18 +257,24 @@ const PHASES = {
     ['ambiente demonstrativo do painel e do portal', checkDemo],
     ['login administrativo e publicação com imagem enviada', createPersistentImage],
     ['imagem enviada disponível no portal', checkPersistentImage],
+    ['relatórios em PDF e encerramento da sessão administrativa', checkReports],
+    ['acesso de morador, troca de senha e voto', castVote],
+    ['voto único e encerramento da sessão do portal', checkVote],
   ],
   persistencia: [
-    ['aplicação e health check após recriação', checkApplication],
-    ['três portais e 29 fotografias após recriação', checkPortals],
-    ['imagem enviada preservada após recriação', checkPersistentImage],
+    ['aplicação e health check', checkApplication],
+    ['três portais e 29 fotografias', checkPortals],
+    ['imagem enviada preservada', checkPersistentImage],
+    ['relatórios em PDF e sessão administrativa', checkReports],
+    ['voto e acesso do morador preservados', checkVote],
   ],
+  perda: [['publicação removida depois do backup', discardPublication]],
 };
 
 const phase = PHASES[process.argv[2]];
 if (!phase || !STATE_FILE || !ADMIN.email || !ADMIN.senha) {
   console.error(
-    'Uso: node tests/compose/smoke.js inicial|persistencia (defina SMOKE_STATE_FILE, SMOKE_ADMIN_EMAIL e SMOKE_ADMIN_PASSWORD)'
+    'Uso: node tests/compose/smoke.js inicial|persistencia|perda (defina SMOKE_STATE_FILE, SMOKE_ADMIN_EMAIL e SMOKE_ADMIN_PASSWORD)'
   );
   process.exit(1);
 }

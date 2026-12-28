@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - run: node --version && npm --version
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
@@ -128,11 +129,12 @@ jobs:
           test "$(docker compose port app 3001)" = '127.0.0.1:3001'
           test -z "$(docker inspect --format '{{range .NetworkSettings.Ports}}{{range .}}{{.HostPort}}{{end}}{{end}}' "$(docker compose ps -q db)")"
           test "$(docker compose exec -T app id -un)" = node
+          docker compose exec -T app node --version
       - name: Criar administrador descartável
         run: >-
           docker compose exec -T -e ADMIN_PASSWORD="$SMOKE_ADMIN_PASSWORD" app
           node scripts/admin-create.js --email "$SMOKE_ADMIN_EMAIL" --nome "Administrador Fictício"
-      - name: Verificar aplicação, portais, demonstração e envio de imagem
+      - name: Verificar portais, demonstração, uploads, relatórios, sessões e votação
         run: node tests/compose/smoke.js inicial
       - name: Encerrar os serviços de forma controlada
         run: |
@@ -149,6 +151,8 @@ jobs:
           timeout 90 bash -c "until [ \"\$(docker inspect --format '{{.State.Health.Status}}' $(docker compose ps -q app))\" = healthy ]; do sleep 2; done"
       - name: Verificar persistência dos dados e das imagens
         run: node tests/compose/smoke.js persistencia
+      - name: Ensaiar backup, perda e restauração
+        run: bash tests/compose/backup-restore.sh
       - name: Exibir registros em caso de falha
         if: failure()
         run: docker compose logs --tail 200
