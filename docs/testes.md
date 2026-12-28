@@ -37,7 +37,7 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | `dates.test.js` | Conversão de horário local de São Paulo para UTC (inclui virada de ano), ISO com fuso, datas inválidas, início da semana |
 | `slug-safety.test.js` | Geração de slug; trava de banco de teste (recusa `condosync`, bancos de outros projetos, nomes com injeção) |
 | `password.test.js` | Política de senha, scrypt com sal aleatório, hashes malformados, hash do token de sessão |
-| `config.test.js` | TLS do PostgreSQL (desligado, validação por padrão, recusa de desativar em produção), segredos de exemplo recusados em produção, padrões booleanos sem variáveis definidas |
+| `config.test.js` | TLS do PostgreSQL (desligado, validação por padrão, recusa de desativar em produção), segredo de sessão e senhas de banco de exemplo recusados em produção (na aplicação e no `db:setup`, sem exibir o valor), configuração carregada sem as credenciais de migrations, padrões booleanos sem variáveis definidas |
 | `validators.test.js` | Textos, identificador ausente × inválido, contatos, CPF/CNPJ, data/hora, slug, `partialOf` e `strictObject` |
 
 ### Integração (106 testes)
@@ -72,6 +72,8 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 `responseGate.js` é o auxiliar que retém e libera respostas nos cenários de resposta atrasada.
 
 ### Docker Compose (job `compose` da CI)
+
+`tests/compose/credentials.sh` confere quais credenciais do banco cada contêiner recebe, executa `permissions.js` dentro da aplicação (criar ou alterar tabela, assumir outro papel, apagar auditoria e mudar o histórico de migrations precisam falhar por permissão), procura credenciais nos registros dos serviços e confirma que a preparação e a aplicação recusam as senhas de exemplo. Exige `docker/compose.env` com valores descartáveis.
 
 `tests/compose/smoke.js` verifica por HTTP a pilha iniciada pelo Compose, sem dependências do npm. Não faz parte de `npm test`: exige a aplicação no ar e um administrador descartável, informados por `SMOKE_BASE_URL`, `SMOKE_STATE_FILE`, `SMOKE_ADMIN_EMAIL` e `SMOKE_ADMIN_PASSWORD`. Ele cria registros e só deve ser apontado para um ambiente descartável.
 

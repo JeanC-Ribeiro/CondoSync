@@ -15,7 +15,7 @@ Validadas na inicialização (`src/config/env.js`); valores inválidos impedem o
 | `ADMIN_URL` | `http://localhost:3001/admin` | URL do painel |
 | `ALLOWED_ORIGINS` | localhost | Origens aceitas em requisições que alteram estado (separadas por vírgula) |
 | `DATABASE_URL` | — | Conexão do papel `condosync_app` (obrigatória) |
-| `MIGRATION_DATABASE_URL` | `DATABASE_URL` | Conexão do papel `condosync_migrator` |
+| `MIGRATION_DATABASE_URL` | `DATABASE_URL` | Conexão do papel `condosync_migrator`, usada só por `db:migrate`, `db:verify` e testes. O servidor não precisa dela: não a defina no ambiente da aplicação |
 | `TEST_DATABASE_URL` / `TEST_MIGRATION_DATABASE_URL` | — | Banco de testes (obrigatório com `NODE_ENV=test`) |
 | `DATABASE_SSL` / `DATABASE_POOL_MAX` | `false` / `10` | TLS com o PostgreSQL e tamanho do pool |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | `true` | Valida o certificado do servidor PostgreSQL; `false` é recusado em produção |
@@ -67,6 +67,7 @@ Quando não houver credenciais de um servidor PostgreSQL existente, `npm run loc
 
 ```bash
 cp docker/compose.env.example docker/compose.env
+# preencha docker/compose.env antes de continuar
 docker compose --env-file docker/compose.env up --build
 ```
 
@@ -83,6 +84,21 @@ Para publicar com HTTPS, defina `CONDOSYNC_DOMAIN`, `ACME_EMAIL` e `PUBLIC_URL=h
 docker compose --env-file docker/compose.env --profile proxy up -d --build
 ```
 
+### Credenciais por serviço
+
+| Serviço | Superusuário (`condosync_bootstrap`) | `condosync_migrator` | `condosync_app` |
+| --- | --- | --- | --- |
+| `db` | sim | não | não |
+| `setup` (termina após a preparação) | sim | sim | sim |
+| `app` | não | não | sim |
+| `proxy` | não | não | não |
+
+- Gere um valor diferente para cada senha e para o `SESSION_SECRET` com `openssl rand -hex 32`. As senhas entram em URLs de conexão: caracteres como `/`, `@`, `#` e `%` quebram a URL.
+- Em produção, as senhas de exemplo de `.env.example` e de `docker/compose.env.example` são recusadas pelo `db:setup`, antes de criar qualquer papel, e pela aplicação. A mensagem indica a variável, sem o valor.
+- O contêiner `db` grava a senha do superusuário quando o volume `db-data` é criado. Se a primeira tentativa usou a senha de exemplo, corrija `docker/compose.env` e, **somente numa instalação nova e sem dados**, recrie o volume com `docker compose --env-file docker/compose.env down --volumes`. Mudar o arquivo depois não troca as senhas de papéis já existentes.
+- Comandos de migration e verificação rodam no serviço `setup`, nunca no `app`: `docker compose --env-file docker/compose.env run --rm --no-deps setup node scripts/db-verify.js`. Os comandos de administrador (`admin:create`, `admin:password`, `admin:list`) usam o papel da aplicação e rodam no `app`.
+- `docker/compose.env` reúne todas as credenciais: mantenha-o fora do Git (já ignorado) e legível só pelo responsável (`chmod 600`).
+
 O PostgreSQL não publica portas: só os containers da mesma rede o alcançam. `TRUST_PROXY=1` faz a aplicação usar o IP real do cliente informado pelo proxy (rate limiting e auditoria); mantenha esse valor somente quando houver exatamente um proxy à frente.
 
 Com `NODE_ENV=production` os cookies de sessão são `Secure`: navegadores aceitam esses cookies em `http://localhost` (comportamento verificado com o servidor em modo produção numa porta local), mas em qualquer outro endereço é necessário HTTPS. O servidor recusa iniciar em produção com o `SESSION_SECRET` de exemplo de `.env.example` ou de `docker/compose.env.example`.
@@ -92,7 +108,7 @@ O Compose conecta a aplicação ao PostgreSQL pela rede interna dos containers, 
 ## Produção (servidor próprio)
 
 1. Node.js 24 LTS e PostgreSQL 15+; `npm ci --omit=dev`.
-2. `NODE_ENV=production`, `SESSION_SECRET` aleatório (por exemplo `openssl rand -base64 48`), `PUBLIC_URL`/`ADMIN_URL`/`ALLOWED_ORIGINS` com o domínio HTTPS.
+2. `NODE_ENV=production`, `SESSION_SECRET` aleatório (por exemplo `openssl rand -base64 48`), `PUBLIC_URL`/`ADMIN_URL`/`ALLOWED_ORIGINS` com o domínio HTTPS. Forneça `MIGRATION_DATABASE_URL` e `PG_ADMIN_URL` apenas aos comandos que as usam, não ao processo do servidor.
 3. Proxy reverso com TLS (nginx, Caddy) encaminhando para `HOST:PORT`, com `TRUST_PROXY=1`. A aplicação não comprime respostas: ative gzip, zstd ou brotli no proxy (o CSS do Bootstrap e o Chart.js somam cerca de 450 KB sem compressão; o `docker/Caddyfile` já faz isso). Em produção, `/vendor` é servido com `max-age=1 dia`; os arquivos do próprio aplicativo (`/assets`, `/admin/js`, `/blog/js`) usam `max-age=0` com ETag, porque as URLs não têm versão e um cache longo manteria JavaScript antigo misturado com o novo depois de uma atualização. Não configure cache longo para esses caminhos no proxy.
 4. Banco PostgreSQL com TLS: `DATABASE_SSL=true`, mantendo `DATABASE_SSL_REJECT_UNAUTHORIZED=true`. Não coloque `sslmode` na URL: os parâmetros da URL têm precedência sobre essas variáveis no driver `pg`.
 5. `STORAGE_DRIVER=local` com diretório persistente e backup, ou `database` para manter tudo no PostgreSQL.
@@ -187,6 +203,6 @@ Esse procedimento é executado a cada CI por `tests/compose/backup-restore.sh`, 
 2. **imagem** — valida o Compose com e sem o perfil `proxy` (`docker compose config`) e constrói a imagem (`docker build`), sem publicar;
 3. **testes** — PostgreSQL 16 como serviço, `db:setup`, `db:migrate`, `db:verify`, `npm test`, instalação do Chromium e `test:e2e` (o servidor dos testes e2e migra e popula o banco `condosync_teste` antes de subir); relatórios do Playwright são anexados em caso de falha;
 
-4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, os três portais, a demonstração, o envio de imagem, os relatórios em PDF, as sessões e a votação. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens, ensaia backup e restauração e remove tudo.
+4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, a segregação das credenciais, a recusa das senhas de exemplo, os três portais, a demonstração, o envio de imagem, os relatórios em PDF, as sessões e a votação. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens, ensaia backup e restauração e remove tudo.
 
 O perfil `proxy` é validado só na configuração: a emissão do certificado depende de um domínio real apontado para o servidor.

@@ -6,8 +6,8 @@ PostgreSQL 15 ou superior (usa `on delete set null (coluna)` em chaves compostas
 
 | Papel | Uso | Privilégios |
 | --- | --- | --- |
-| `condosync_migrator` | Migrations e seeds (`MIGRATION_DATABASE_URL`) | Dono do schema e das tabelas (DDL) |
-| `condosync_app` | Aplicação em execução (`DATABASE_URL`) | `select/insert/update/delete` e uso de sequências; não cria objetos. Desde a migration 007, não altera nem apaga `auditoria` (só insere e lê) e só lê `schema_migrations` |
+| `condosync_migrator` | Migrations e `db:verify` (`MIGRATION_DATABASE_URL`) | Dono do schema e das tabelas (DDL) |
+| `condosync_app` | Aplicação em execução e seeds (`DATABASE_URL`) | `select/insert/update/delete` e uso de sequências; não cria objetos. Desde a migration 007, não altera nem apaga `auditoria` (só insere e lê) e só lê `schema_migrations` |
 
 Bancos: `condosync` (desenvolvimento/produção) e `condosync_teste` (testes). `scripts/db-setup.js` cria papéis, bancos e privilégios a partir de um usuário administrador informado em `PG_ADMIN_URL`; o superusuário não é usado pela aplicação. `npm run db:verify` confere migrations, checksums, colunas de condomínio, chaves compostas, os gatilhos de integridade dos votos e que o papel da aplicação não é superusuário, não é dono de tabelas e não altera a auditoria nem o histórico de migrations (47 verificações).
 

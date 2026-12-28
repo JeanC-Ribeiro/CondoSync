@@ -105,7 +105,7 @@ Details in [docs/banco-de-dados.md](docs/banco-de-dados.md) (Portuguese).
 
 ```bash
 cp docker/compose.env.example docker/compose.env
-# edit docker/compose.env with strong passwords and a random SESSION_SECRET
+# edit docker/compose.env: one `openssl rand -hex 32` value for each password and for SESSION_SECRET
 docker compose --env-file docker/compose.env up --build
 ```
 

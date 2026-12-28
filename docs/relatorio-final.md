@@ -10,7 +10,7 @@ Estado do CondoSync ao fim do desenvolvimento (24/12/2026). Os números abaixo v
 | Formatação | `npm run format:check` | Todos os arquivos conformes |
 | Ausência de comentários | `npm run check:comments` | 167 arquivos de código analisados, nenhum comentário ou marcador |
 | Estrutura do banco | `npm run db:verify` | 47/47 nos bancos de teste e no banco de desenvolvimento (migration 007 aplicada em 25/12/2026, com autorização) |
-| Testes unitários | `npm run test:unit` | 31/31 aprovados |
+| Testes unitários | `npm run test:unit` | 35/35 aprovados |
 | Testes de integração | `npm run test:integration` | 106/106 aprovados (banco `condosync_teste`) |
 | Testes end-to-end | `npm run test:e2e` com `E2E_BROWSER_CHANNEL=chrome` | 36 aprovados, 2 ignorados de propósito, no banco `condosync_teste` (desktop e mobile, 10 resoluções de 320×568 a 2560×1440, redimensionamento contínuo, área exclusiva do portal, acessibilidade e capturas) |
 
@@ -30,7 +30,7 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 | Imagens, gráficos e PDFs reais | Atendido: uploads WebP, 7 gráficos, 9 relatórios PDF |
 | Ambiente demonstrativo isolado | Atendido |
 | Responsivo e com temas | Atendido: `responsive.spec.js` em 10 resoluções e redimensionamento contínuo; capturas revisadas em desktop, tablet e smartphone; tema claro/escuro/sistema persistido |
-| Testes aprovados | Atendido (31 + 106 + 68, 2 e2e ignorados de propósito) |
+| Testes aprovados | Atendido (35 + 106 + 68, 2 e2e ignorados de propósito) |
 | Código sem comentários | Atendido (`check:comments`, também na CI) |
 | Documentação completa | Atendido: README bilíngue e 13 documentos em `docs/`, incluindo a [auditoria técnica](auditoria-tecnica.md) |
 
