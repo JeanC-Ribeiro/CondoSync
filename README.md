@@ -2,27 +2,51 @@
 
 [English version](README.en.md)
 
-Plataforma web **multicondomínios** para administração de condomínios residenciais, empresariais e mistos: moradores, visitas, unidades, empresas e salas comerciais, chamados, serviços, agendamentos, funcionários, equipes, alertas, notícias, eventos e enquetes — com painel administrativo, portal público por condomínio, gráficos, relatórios em PDF e um ambiente demonstrativo isolado por visitante.
+O CondoSync é uma plataforma web **multicondomínios** para administrar condomínios residenciais, empresariais e mistos. Ela cobre moradores, visitas, unidades, empresas e salas comerciais, chamados, serviços, agendamentos, funcionários, equipes, alertas, notícias, eventos e enquetes. Inclui painel administrativo, portal público para cada condomínio, gráficos, relatórios em PDF e um ambiente demonstrativo isolado para cada visitante.
+
+É um dos projetos do meu portfólio de desenvolvimento Full Stack. Nele, trabalhei de ponta a ponta: modelagem do banco, API REST, segurança, interface, testes automatizados, empacotamento com Docker e integração contínua.
 
 ![Dashboard do painel administrativo](docs/screenshots/dashboard-claro.png)
 
 ## Origem do projeto
 
-O CondoSync nasceu como o **projeto de conclusão acadêmica (TCC) de [Jean Ribeiro](https://github.com/JeanC-Ribeiro)**, identificado institucionalmente como Situação de Aprendizagem DESI 2023/02. O trabalho original foi **coletivo**: desenvolvido por quatro equipes da turma da qual Jean Ribeiro fazia parte. Na proposta, a turma simulava uma empresa de tecnologia dividida em quatro setores — cada equipe responsável por um conjunto de módulos (Moradores e Visitas; Chamados e Serviços; Painel Administrativo e Relatórios; Notícias, Eventos e Enquetes) — integrados por uma API central fornecida pelo professor, com PHP e MySQL.
+O CondoSync surgiu em 2023 como meu TCC no curso de Análise e Desenvolvimento de Sistemas, identificado na instituição como Situação de Aprendizagem DESI 2023/02. O trabalho foi **coletivo**: quatro equipes da minha turma simulavam uma empresa de tecnologia dividida em setores, cada uma responsável por um conjunto de módulos:
 
-Este repositório é uma **reconstrução independente e modernizada, conduzida por Jean Ribeiro com assistência de IA (Claude, da Anthropic, por meio do Claude Code)**. Ela reimplementa o escopo funcional de todas as equipes numa única aplicação, com outra stack, banco próprio e nenhum código ou serviço do projeto original — a API central do professor não é utilizada. Os módulos originais de cada equipe foram concebidos pelos respectivos integrantes da turma; a reconstrução não reivindica autoria individual sobre esse trabalho coletivo.
+- Moradores e Visitas;
+- Chamados e Serviços;
+- Painel Administrativo e Relatórios;
+- Notícias, Eventos e Enquetes.
+
+Os módulos se integravam por uma API central fornecida pelo professor, com PHP e MySQL.
+
+Depois de me formar, decidi reconstruir o projeto. Quis reunir o escopo das quatro equipes numa única aplicação sob minha responsabilidade e aplicar o que não coube no prazo acadêmico: isolamento real entre condomínios, segurança desde o banco de dados, testes automatizados e um processo de entrega reproduzível.
+
+Este repositório é essa **reconstrução independente e modernizada**. A stack e o banco são outros, e não há código nem serviço do projeto original; a API central do professor não é utilizada. Os módulos originais foram concebidos pelos integrantes de cada equipe, e não reivindico autoria individual sobre esse trabalho coletivo.
 
 ## Destaques
 
-- **Multicondomínios de verdade**: cada registro de negócio carrega `condominio_id` e as chaves estrangeiras entre entidades são compostas `(condominio_id, id)`, então o próprio banco impede relacionar dados de condomínios diferentes. Todo acesso passa por verificação de vínculo administrador↔condomínio no servidor.
-- **Três perfis de condomínio**: residencial, empresarial e misto, com menus, indicadores e formulários adaptados (residências × salas comerciais, moradores × colaboradores de empresas).
-- **Segurança**: sessões no PostgreSQL com token aleatório (só o hash é armazenado), CSRF por token sincronizado + verificação de Origin, CSP estrita sem scripts inline, rate limiting, senhas com scrypt, validação `strictObject` contra mass assignment, uploads com verificação real do conteúdo e reprocessamento para WebP.
-- **Gráficos e relatórios reais**: Chart.js no painel e no portal; nove relatórios PDF gerados no servidor com PDFKit (visitas por unidade, agenda semanal, atividades administrativas, resultado de enquete, entre outros).
-- **Portal público** por condomínio (`/blog/:slug`) com notícias, agenda de eventos, enquetes com resultados, SEO renderizado no servidor e sitemap.
-- **Área exclusiva de moradores e colaboradores**: acesso liberado pela administração a partir do cadastro existente (sem cadastro público), senha temporária com troca obrigatória, sessões próprias e **voto único e definitivo** garantido no banco (índice único por eleitor, gatilhos que impedem alterar ou apagar o voto, transação com bloqueio), com a escolha individual mantida em sigilo em todas as telas, APIs e relatórios. Detalhes em [docs/portal-moradores.md](docs/portal-moradores.md).
-- **Ambiente demonstrativo**: cada visitante recebe uma cópia própria e temporária dos dados fictícios, com cotas, restauração e expiração automática — sem acesso a dados reais nem a outros visitantes. No portal de cada condomínio de vitrine, **Experimentar como morador/colaborador** abre a área exclusiva com uma pessoa fictícia para votar e ver o histórico.
-- **API REST documentada** em OpenAPI 3.1 com Swagger UI em `/api/docs`.
-- **Interface** em português, tema claro/escuro/sistema, responsiva de 360 px a telas largas, sem frameworks de frontend.
+- **Multicondomínios de verdade**:
+  - cada registro de negócio carrega `condominio_id`, e as chaves estrangeiras entre entidades são compostas `(condominio_id, id)`, de modo que o próprio banco impede relacionar dados de condomínios diferentes;
+  - o servidor verifica o vínculo administrador↔condomínio em toda requisição.
+- **Três perfis de condomínio**: residencial, empresarial e misto. Menus, indicadores e formulários se adaptam ao perfil (residências ou salas comerciais, moradores ou colaboradores de empresas).
+- **Segurança**:
+  - sessões no PostgreSQL com token aleatório, das quais só o hash é armazenado;
+  - CSRF por token sincronizado, com verificação de Origin;
+  - CSP estrita, sem scripts inline, e rate limiting;
+  - senhas com scrypt;
+  - validação `strictObject` contra mass assignment;
+  - uploads com verificação real do conteúdo e reprocessamento para WebP.
+- **Gráficos e relatórios reais**: Chart.js no painel e no portal, e nove relatórios em PDF gerados no servidor com PDFKit, como visitas por unidade, agenda semanal, atividades administrativas e resultado de enquete.
+- **Portal público** por condomínio (`/blog/:slug`): notícias, agenda de eventos, enquetes com resultados, SEO renderizado no servidor e sitemap.
+- **Área exclusiva de moradores e colaboradores**:
+  - não há cadastro público: a administração libera o acesso a partir do cadastro existente, com senha temporária e troca obrigatória no primeiro acesso, e as sessões são separadas das administrativas;
+  - o voto é **único e definitivo**, garantido no banco por índice único por eleitor, gatilhos que impedem alterar ou apagar o voto e transação com bloqueio;
+  - a escolha individual fica em sigilo em todas as telas, APIs e relatórios. Detalhes em [docs/portal-moradores.md](docs/portal-moradores.md).
+- **Ambiente demonstrativo**:
+  - cada visitante recebe uma cópia própria e temporária dos dados fictícios, com cotas, restauração e expiração automática, sem acesso a dados reais nem a outros visitantes;
+  - no portal de cada condomínio de vitrine, **Experimentar como morador/colaborador** abre a área exclusiva com uma pessoa fictícia, para votar e ver o histórico.
+- **API REST documentada** em OpenAPI 3.1, com Swagger UI em `/api/docs`.
+- **Interface** em português, com tema claro, escuro ou do sistema, responsiva de 360 px a telas largas e sem frameworks de frontend.
 
 ## Stack
 
@@ -43,11 +67,11 @@ Este repositório é uma **reconstrução independente e modernizada, conduzida 
 | **Tablet (768 px)** | **Smartphone (390 px)** |
 | ![Dashboard no tablet](docs/screenshots/dashboard-tablet.png) | ![Dashboard no smartphone](docs/screenshots/dashboard-mobile.png) |
 
-Outras capturas em [`docs/screenshots`](docs/screenshots) (geradas por `npm run screenshots`).
+Há outras capturas em [`docs/screenshots`](docs/screenshots), geradas por `npm run screenshots`.
 
 ## Arquitetura
 
-Monólito modular em Node.js: cada requisição passa por segurança (helmet, CSP, rate limiting), sessão, CSRF e, nas rotas `/api/v1/condominios/:id/...`, pela verificação de vínculo administrador↔condomínio antes de chegar aos serviços.
+Escolhi um monólito modular em Node.js. Cada requisição passa por segurança (helmet, CSP, rate limiting), sessão e CSRF. Nas rotas `/api/v1/condominios/:id/...`, passa também pela verificação de vínculo administrador↔condomínio antes de chegar aos serviços.
 
 ```
 navegador ──► Express ──► middlewares (segurança, sessão, CSRF, tenant)
@@ -58,15 +82,15 @@ navegador ──► Express ──► middlewares (segurança, sessão, CSRF, te
                 └──► arquivos estáticos: painel (/admin), portal (/blog/:slug), /vendor
 ```
 
-Os recursos CRUD são declarativos (`src/resources`): tabela, campos validados por zod, filtros, ordenações permitidas e referências. Um repositório genérico gera SQL parametrizado a partir dessas definições. Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
+Os recursos CRUD são declarativos (`src/resources`): cada definição reúne tabela, campos validados por zod, filtros, ordenações permitidas e referências. A partir delas, um repositório genérico gera SQL parametrizado, o que evita repetir a mesma lógica em cada módulo. Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Modelo de dados
 
-- 7 migrations SQL versionadas com checksum (`db/migrations`), aplicadas pelo papel `condosync_migrator`; a aplicação usa `condosync_app`, sem permissão de DDL, sem alterar a auditoria e sem alterar o histórico de migrations.
-- Toda tabela de negócio tem `condominio_id` e `unique (condominio_id, id)`; as chaves estrangeiras entre entidades são compostas, então o banco recusa relacionar registros de condomínios diferentes.
-- Exclusão lógica (`ativo`) com reativação; auditoria das operações administrativas.
-- Votos: índice único parcial por eleitor (documento normalizado ou cadastro), chave estrangeira composta enquete↔opção e gatilhos que tornam o voto do portal definitivo.
-- Em produção, o servidor recusa iniciar se houver migration pendente, alterada ou desconhecida; em desenvolvimento, apenas registra o diagnóstico. As migrations nunca são aplicadas automaticamente.
+- **Migrations**: são 7, em SQL, versionadas com checksum (`db/migrations`) e aplicadas pelo papel `condosync_migrator`. A aplicação usa o papel `condosync_app`, que não executa DDL nem altera a auditoria ou o histórico de migrations.
+- **Isolamento**: toda tabela de negócio tem `condominio_id` e `unique (condominio_id, id)`. As chaves estrangeiras entre entidades são compostas, e o banco recusa relacionar registros de condomínios diferentes.
+- **Exclusão lógica**: usa a coluna `ativo`, com reativação, e as operações administrativas ficam na auditoria.
+- **Votos**: há índice único parcial por eleitor (documento normalizado ou cadastro), chave estrangeira composta enquete↔opção e gatilhos que tornam o voto do portal definitivo.
+- **Inicialização**: em produção, o servidor recusa iniciar se houver migration pendente, alterada ou desconhecida; em desenvolvimento, apenas registra o diagnóstico. As migrations nunca são aplicadas automaticamente.
 
 Detalhes em [docs/banco-de-dados.md](docs/banco-de-dados.md).
 
@@ -85,7 +109,7 @@ cp docker/compose.env.example docker/compose.env
 docker compose --env-file docker/compose.env up --build
 ```
 
-O serviço `setup` cria os papéis e bancos, aplica as migrations e carrega os dados fictícios; depois a aplicação sobe em http://localhost:3001.
+O serviço `setup` cria os papéis e os bancos, aplica as migrations e carrega os dados fictícios. Depois disso, a aplicação sobe em http://localhost:3001.
 
 ### Instalação local
 
@@ -98,7 +122,13 @@ npm run admin:create -- --email voce@example.com --nome "Seu Nome" --papel plata
 npm run dev
 ```
 
-`db:setup` cria os papéis `condosync_migrator` (DDL) e `condosync_app` (somente DML), os bancos `condosync` e `condosync_teste`, e grava um `.env` com senhas geradas. O `admin:create` pede a senha sem eco no terminal (ou usa `ADMIN_PASSWORD` / `--gerar-senha` em automação). Para redefinir a senha de uma conta existente: `npm run admin:password -- --email voce@example.com`; para listar contas: `npm run admin:list`. Não existe cadastro público de administradores. Detalhes em [docs/acesso-administrativo.md](docs/acesso-administrativo.md) e [docs/deploy.md](docs/deploy.md).
+O que cada comando faz:
+
+- `db:setup` cria os papéis `condosync_migrator` (DDL) e `condosync_app` (somente DML) e os bancos `condosync` e `condosync_teste`, e grava um `.env` com senhas geradas.
+- `admin:create` pede a senha sem eco no terminal. Em automação, use `ADMIN_PASSWORD` ou `--gerar-senha`.
+- `npm run admin:password -- --email voce@example.com` redefine a senha de uma conta existente, e `npm run admin:list` lista as contas.
+
+Não existe cadastro público de administradores. Detalhes em [docs/acesso-administrativo.md](docs/acesso-administrativo.md) e [docs/deploy.md](docs/deploy.md).
 
 Endereços:
 
@@ -122,18 +152,20 @@ Endereços:
 
 ## Dados de exemplo
 
-Os seeds criam três condomínios **fictícios** — *Residencial Aurora* (residencial), *Business Tower* (empresarial) e *Urban Life* (misto) — com pessoas, empresas, chamados, visitas, notícias e enquetes inventados. Documentos (CPF/CNPJ) são gerados com dígitos verificadores válidos, porém fictícios; e-mails usam `example.com`.
+Os seeds criam três condomínios **fictícios**: *Residencial Aurora* (residencial), *Business Tower* (empresarial) e *Urban Life* (misto). Pessoas, empresas, chamados, visitas, notícias e enquetes são inventados. Os documentos (CPF/CNPJ) têm dígitos verificadores válidos, mas são fictícios, e os e-mails usam `example.com`. As notícias e os eventos são ilustrados com 29 fotografias de licença aberta, creditadas em [docs/creditos-imagens.md](docs/creditos-imagens.md).
 
 ## Ambiente demonstrativo
 
 Para conhecer o sistema sem credenciais:
 
-1. Abra `/admin` e clique em **Explorar o ambiente demonstrativo**. Você recebe uma cópia própria dos três condomínios fictícios, válida por 2 horas, e pode cadastrar, editar, inativar, gerar relatórios e usar **Restaurar dados** para voltar ao estado inicial.
+1. Abra `/admin` e clique em **Explorar o ambiente demonstrativo**. Você recebe uma cópia própria dos três condomínios fictícios, válida por 2 horas. Nela, pode cadastrar, editar, inativar, gerar relatórios e usar **Restaurar dados** para voltar ao estado inicial.
 2. Abra o portal de um condomínio (`/blog/residencial-aurora`, `/blog/business-tower` ou `/blog/urban-life`) e clique em **Experimentar como morador** ou **colaborador** para votar numa enquete com uma pessoa fictícia.
 
-Cada visitante só enxerga a própria cópia; a sessão demonstrativa não tem privilégios de plataforma, tem cotas de criação e de upload e é removida automaticamente quando expira.
+Cada visitante enxerga apenas a própria cópia. A sessão demonstrativa não tem privilégios de plataforma, tem cotas de criação e de upload e é removida automaticamente quando expira.
 
 ## Testes
+
+Tratei os testes como parte do produto: eles cobrem do isolamento entre condomínios à acessibilidade da interface.
 
 | Suíte | Conteúdo | Resultado na última execução |
 | --- | --- | --- |
@@ -145,7 +177,14 @@ Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_te
 
 ## Publicação
 
-O repositório inclui Dockerfile (usuário não root, health check), Docker Compose com PostgreSQL, preparação do banco e um perfil opcional `proxy` com Caddy (HTTPS automático, compressão gzip/zstd, HSTS), além do workflow de CI. A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível pela rede interna e a aplicação é publicada apenas em `127.0.0.1`, atrás do proxy. Passo a passo, backups e restauração em [docs/deploy.md](docs/deploy.md).
+O repositório inclui:
+
+- um Dockerfile, com usuário não root e health check;
+- um Docker Compose com PostgreSQL e uma etapa de preparação do banco;
+- um perfil opcional `proxy` com Caddy, que oferece HTTPS automático, compressão gzip/zstd e HSTS;
+- o workflow de CI.
+
+A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível pela rede interna, e a aplicação é publicada apenas em `127.0.0.1`, atrás do proxy. O passo a passo, os backups e a restauração estão em [docs/deploy.md](docs/deploy.md).
 
 ## Documentação
 
@@ -160,6 +199,7 @@ O repositório inclui Dockerfile (usuário não root, health check), Docker Comp
 | [Segurança](docs/seguranca.md) | Controles implementados e limitações |
 | [Testes](docs/testes.md) | Estratégia, suítes e como executar |
 | [Deploy](docs/deploy.md) | Variáveis de ambiente, Docker e produção |
+| [Créditos das imagens](docs/creditos-imagens.md) | Autores, fontes, licenças e modificações das fotografias |
 | [Decisões técnicas](docs/decisoes-tecnicas.md) | Escolhas e alternativas consideradas |
 | [Auditoria técnica](docs/auditoria-tecnica.md) | Revisão funcional, segurança, votação, banco, interface e prontidão para publicação |
 | [Consolidação final](docs/consolidacao-final.md) | Última rodada de correções, testes e prontidão para publicação |
@@ -168,19 +208,21 @@ O repositório inclui Dockerfile (usuário não root, health check), Docker Comp
 
 ## Limitações conhecidas
 
-- Não há recuperação de senha por e-mail nem autenticação multifator; no portal, a administração gera uma nova senha temporária.
-- O voto pelo portal é sigiloso em tudo o que a aplicação exibe, mas não é anônimo no banco: a linha do voto guarda a pessoa e a opção, necessárias para impedir duplicidade.
-- A aplicação não comprime respostas; em produção, a compressão e o TLS ficam a cargo do proxy reverso.
-- Pessoas sem CPF cadastrado são identificadas pelo cadastro: se a mesma pessoa for cadastrada de novo sem CPF, o sistema não consegue reconhecê-la como a mesma. Com CPF, recadastros e correções de documento são reconhecidos.
+- Não há recuperação de senha por e-mail nem autenticação multifator. No portal, a administração gera uma nova senha temporária.
+- O voto pelo portal é sigiloso em tudo o que a aplicação exibe, mas não é anônimo no banco: a linha do voto guarda a pessoa e a opção, o que é necessário para impedir duplicidade.
+- A aplicação não comprime respostas. Em produção, a compressão e o TLS ficam a cargo do proxy reverso.
+- Pessoas sem CPF cadastrado são identificadas pelo cadastro. Se a mesma pessoa for cadastrada de novo sem CPF, o sistema não consegue reconhecê-la como a mesma. Com CPF, recadastros e correções de documento são reconhecidos.
 - O limite de tentativas de login é mantido em memória, por instância do servidor.
 - O armazenamento de arquivos usa disco local ou o próprio PostgreSQL; não há integração com armazenamento em nuvem.
 
 ## Autoria
 
-- **Reconstrução (este repositório)**: [Jean Ribeiro](https://github.com/JeanC-Ribeiro), com assistência do Claude (Anthropic) via Claude Code no código, nos testes e na documentação. Os commits registram essa colaboração com a linha `Co-Authored-By`.
-- **Projeto acadêmico original**: trabalho coletivo das quatro equipes da turma da Situação de Aprendizagem DESI 2023/02, sob orientação docente. Os créditos pelos módulos originais pertencem aos respectivos integrantes; esta reconstrução não reivindica autoria exclusiva sobre eles.
+- **Reconstrução (este repositório)**: desenvolvida por mim, [Jean Ribeiro](https://github.com/JeanC-Ribeiro). Usei o Claude (Anthropic), por meio do Claude Code, como assistente no código, nos testes e na documentação; parte do histórico de commits registra essa colaboração com a linha `Co-Authored-By`.
+- **Projeto acadêmico original**: trabalho coletivo das quatro equipes da minha turma na Situação de Aprendizagem DESI 2023/02, sob orientação docente. Os créditos pelos módulos originais pertencem aos respectivos integrantes, e esta reconstrução não reivindica autoria exclusiva sobre eles.
 - **Identidade visual**: o logotipo atual foi criado durante a reconstrução e não reutiliza material do projeto original.
 
 ## Licença
 
 Distribuído sob a licença MIT — veja [LICENSE](LICENSE).
+
+As fotografias dos dados de exemplo (`public/assets/seed/foto-*.webp`) vêm do Wikimedia Commons e seguem licenças próprias (CC BY, CC BY-SA, CC0 ou domínio público). Elas foram recortadas, redimensionadas e convertidas para WebP. Autores, fontes e licenças estão em [docs/creditos-imagens.md](docs/creditos-imagens.md).
