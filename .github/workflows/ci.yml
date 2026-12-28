@@ -79,3 +79,79 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSE_ENV_FILES: docker/compose.env
+      SMOKE_ADMIN_EMAIL: ci@example.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Gerar credenciais descartáveis
+        run: |
+          segredo() { openssl rand -hex 24; }
+          {
+            echo "POSTGRES_PASSWORD=$(segredo)"
+            echo "CONDOSYNC_MIGRATOR_PASSWORD=$(segredo)"
+            echo "CONDOSYNC_APP_PASSWORD=$(segredo)"
+            echo "SESSION_SECRET=$(segredo)"
+            echo "PUBLIC_URL=http://localhost:3001"
+            echo "TRUST_PROXY=1"
+            echo "CONDOSYNC_DOMAIN=condosync.example.com"
+            echo "ACME_EMAIL=responsavel@example.com"
+          } > docker/compose.env
+          senha="Ci$(segredo)9"
+          echo "::add-mask::$senha"
+          echo "SMOKE_ADMIN_PASSWORD=$senha" >> "$GITHUB_ENV"
+          echo "SMOKE_STATE_FILE=$RUNNER_TEMP/smoke.json" >> "$GITHUB_ENV"
+      - name: Construir a imagem
+        run: docker compose build
+      - name: Iniciar banco, preparação e aplicação
+        run: docker compose up -d
+      - name: Conferir PostgreSQL, preparação e health check
+        run: |
+          estado() { docker inspect --format "$2" "$(docker compose ps -aq "$1")"; }
+          test "$(estado db '{{.State.Health.Status}}')" = healthy
+          test "$(estado setup '{{.State.Status}} {{.State.ExitCode}}')" = 'exited 0'
+          timeout 90 bash -c "until [ \"\$(docker inspect --format '{{.State.Health.Status}}' $(docker compose ps -q app))\" = healthy ]; do sleep 2; done"
+          docker compose logs setup
+      - name: Conferir migrations, permissões e estrutura do banco
+        run: |
+          docker compose run --rm --no-deps setup node scripts/db-migrate.js status
+          docker compose run --rm --no-deps setup node scripts/db-verify.js
+      - name: Conferir isolamento da rede e usuário da aplicação
+        run: |
+          test "$(docker compose port app 3001)" = '127.0.0.1:3001'
+          test -z "$(docker inspect --format '{{range .NetworkSettings.Ports}}{{range .}}{{.HostPort}}{{end}}{{end}}' "$(docker compose ps -q db)")"
+          test "$(docker compose exec -T app id -un)" = node
+      - name: Criar administrador descartável
+        run: >-
+          docker compose exec -T -e ADMIN_PASSWORD="$SMOKE_ADMIN_PASSWORD" app
+          node scripts/admin-create.js --email "$SMOKE_ADMIN_EMAIL" --nome "Administrador Fictício"
+      - name: Verificar aplicação, portais, demonstração e envio de imagem
+        run: node tests/compose/smoke.js inicial
+      - name: Encerrar os serviços de forma controlada
+        run: |
+          docker compose stop
+          docker compose logs --no-log-prefix app | grep encerrando
+          for servico in app db; do
+            test "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq "$servico")")" = 0
+          done
+      - name: Recriar os contêineres preservando os volumes
+        run: |
+          docker compose down
+          docker compose up -d
+          docker compose logs setup | grep 'Condomínios criados nesta execução: 0'
+          timeout 90 bash -c "until [ \"\$(docker inspect --format '{{.State.Health.Status}}' $(docker compose ps -q app))\" = healthy ]; do sleep 2; done"
+      - name: Verificar persistência dos dados e das imagens
+        run: node tests/compose/smoke.js persistencia
+      - name: Exibir registros em caso de falha
+        if: failure()
+        run: docker compose logs --tail 200
+      - name: Remover contêineres e volumes de teste
+        if: always()
+        run: docker compose down --volumes --remove-orphans
