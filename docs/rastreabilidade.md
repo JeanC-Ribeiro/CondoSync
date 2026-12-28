@@ -88,4 +88,4 @@ Relação entre cada requisito ([requisitos.md](requisitos.md)), onde ele está 
 | RNF-07 Testes | `tests/` | `npm test`, `npm run test:e2e` |
 | RNF-08 Banco de teste | `src/db/safety.js`, `tests/helpers/context.js` | U `slug-safety.test.js` |
 | RNF-09 Dados fictícios | `db/seeds`, `fictionalCpf/Cnpj` | U `documents.test.js` |
-| RNF-11 Docker e CI | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` | Não executados neste ambiente (ver relatório final) |
+| RNF-11 Docker e CI | `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci.yml` | CI: jobs `imagem`, `compose` (`tests/compose/smoke.js`), `testes` e `qualidade` |

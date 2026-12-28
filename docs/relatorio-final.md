@@ -30,14 +30,14 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 | Imagens, gráficos e PDFs reais | Atendido: uploads WebP, 7 gráficos, 9 relatórios PDF |
 | Ambiente demonstrativo isolado | Atendido |
 | Responsivo e com temas | Atendido: `responsive.spec.js` em 10 resoluções e redimensionamento contínuo; capturas revisadas em desktop, tablet e smartphone; tema claro/escuro/sistema persistido |
-| Testes aprovados | Atendido (31 + 106 + 36, 2 e2e ignorados de propósito) |
+| Testes aprovados | Atendido (31 + 106 + 68, 2 e2e ignorados de propósito) |
 | Código sem comentários | Atendido (`check:comments`, também na CI) |
 | Documentação completa | Atendido: README bilíngue e 13 documentos em `docs/`, incluindo a [auditoria técnica](auditoria-tecnica.md) |
 
 ## Não executado ou não verificado
 
-- **Docker**: `Dockerfile` e `docker-compose.yml` foram escritos, mas o Docker não está instalado neste ambiente; a construção da imagem e a subida dos containers **não foram testadas**.
-- **GitHub Actions**: o workflow `ci.yml` só roda após publicação no GitHub; **não foi executado**.
+- **Docker**: a pilha do Compose (banco, preparação e aplicação) é executada no job `compose` da CI, não na máquina de desenvolvimento, que não tem Docker. O perfil `proxy` (Caddy com HTTPS) foi validado só na configuração, e o procedimento de backup e restauração com o Compose ainda não foi executado.
+- **Node.js 20**: a aplicação, a imagem e a CI usam a versão 20, cujo suporte oficial terminou em abril de 2026. A migração para uma versão LTS vigente ainda não foi avaliada.
 - **Navegadores**: os testes e2e rodaram no Chrome do sistema. Firefox, Safari e o Chromium do Playwright não foram testados (o Chromium do Playwright não estava instalado e não foi baixado).
 - **Acessibilidade**: há HTML semântico, rótulos de formulário, `aria-*` em controles, foco visível e contraste definido nos dois temas, mas **nenhuma auditoria automatizada** (axe, Lighthouse) foi executada.
 - **Desempenho e carga**: não medidos.

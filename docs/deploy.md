@@ -146,7 +146,7 @@ Restauração:
 3. Rode `npm run db:verify` apontando `DATABASE_URL`/`MIGRATION_DATABASE_URL` para o banco restaurado; as permissões do papel `condosync_app` são reaplicadas por `npm run db:setup` se necessário.
 4. Renomeie os bancos (`alter database condosync rename to condosync_antigo; alter database condosync_restaurado rename to condosync;`), restaure o volume `uploads` e suba a aplicação. Só apague o banco antigo depois de validar.
 
-Esses comandos não foram executados neste ambiente (sem Docker). O procedimento equivalente com `pg_dump`/`pg_restore` locais foi ensaiado na auditoria técnica: dump do banco de desenvolvimento restaurado num banco de teste descartável, com `db:verify` e contagens conferidos.
+A sequência acima, com os comandos do Compose, ainda não foi executada. O procedimento equivalente com `pg_dump`/`pg_restore` locais foi ensaiado na auditoria técnica: dump do banco de desenvolvimento restaurado num banco de teste descartável, com `db:verify` e contagens conferidos.
 
 ## Integração contínua
 
@@ -154,6 +154,8 @@ Esses comandos não foram executados neste ambiente (sem Docker). O procedimento
 
 1. **qualidade** — `npm ci`, lint, Prettier, verificação de comentários e `npm audit`;
 2. **imagem** — valida o Compose com e sem o perfil `proxy` (`docker compose config`) e constrói a imagem (`docker build`), sem publicar;
-3. **testes** — PostgreSQL 16 como serviço, `db:setup`, `db:migrate`, `db:verify`, `npm test`, instalação do Chromium e `test:e2e` (o servidor dos testes e2e migra e popula o banco `condosync_teste` antes de subir); relatórios do Playwright são anexados em caso de falha.
+3. **testes** — PostgreSQL 16 como serviço, `db:setup`, `db:migrate`, `db:verify`, `npm test`, instalação do Chromium e `test:e2e` (o servidor dos testes e2e migra e popula o banco `condosync_teste` antes de subir); relatórios do Playwright são anexados em caso de falha;
 
-O workflow está pronto, mas só será executado quando o repositório for publicado no GitHub.
+4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, os três portais, a demonstração e o envio de imagem. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens e remove tudo.
+
+O perfil `proxy` é validado só na configuração: a emissão do certificado depende de um domínio real apontado para o servidor.

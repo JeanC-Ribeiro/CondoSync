@@ -56,17 +56,29 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | `uploads-public.test.js` (10) | Conversão para WebP, visibilidade pública/privada, conteúdo falso com extensão de imagem, SVG/GIF, finalidade, 413, imagem de outro condomínio; portal só com conteúdo publicado, sem dados pessoais, portais ocultos, SEO escapado, somente leitura |
 | `system.test.js` (9) | Health check, CSP e cabeçalhos, 404 JSON/HTML, arquivos sensíveis inacessíveis, OpenAPI (caminhos esperados, parâmetros declarados, sem `senha_hash`), séries de gráficos, PDFs válidos de todos os relatórios, dashboard por condomínio |
 
-### End-to-end (52 execuções: 50 aprovadas e 2 ignoradas de propósito — 20 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
+### End-to-end (70 execuções: 68 aprovadas e 2 ignoradas de propósito — 29 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
 
 | Arquivo | Cobertura |
 | --- | --- |
 | `admin.spec.js` | Redirecionamento sem sessão, erro de login, fluxo demonstrativo completo (dashboard com gráficos, cadastro e busca de morador, detalhes do chamado, tema persistido no desktop, menu lateral e ausência de rolagem horizontal no mobile, encerramento com sessão invalidada, sem erros de console), restauração de dados |
 | `navigation.spec.js` | Respostas atrasadas no painel, retidas e liberadas pelo próprio teste, sem esperas por tempo: dashboard, relatórios e "Condomínio e portal" (sucesso, erro e salvamento) não substituem a página aberta depois; navegação rápida com respostas fora de ordem; troca de condomínio durante o carregamento |
+| `list-state.spec.js` | Estado das listagens e dos filtros: busca pendente e salvamento concluído depois da saída não alteram o endereço da página nova, com relógio controlado; na agenda (serviço e mês) e na auditoria, a resposta ou o erro do filtro anterior não substitui o resultado do filtro atual |
 | `portal.spec.js` | Landing e lista de portais, navegação no portal (notícia, eventos, enquetes, gráfico), 404 de portal e de conteúdo |
 | `portal-area.spec.js` | Página de entrada (`noindex`, sem cadastro público, validação e erro genérico), morador da demonstração votando uma única vez com confirmação e histórico sem a opção, colaborador em tela de tablet (820×1180) com o painel bloqueado, e o fluxo administração → senha temporária → troca obrigatória → voto → "Voto secreto" no painel (somente desktop); todos verificam a ausência de rolagem horizontal |
 | `accessibility.spec.js` | Em 8 páginas públicas e do portal e no painel (dashboard, listagem, formulário), nos temas claro e escuro conforme a preferência do sistema: campos com rótulo, controles com nome acessível, imagens com `alt`, ids únicos, `lang`, `h1`, contraste WCAG AA (logotipos isentos), link "Pular para o conteúdo", ordem de foco no login, modal fechando com Esc, nenhum erro de console e nenhum recurso com resposta ≥ 400 |
 | `responsive.spec.js` | Em 320×568, 360×780, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080 e 2560×1440 percorre landing, login, portal (5 páginas) e as 24 páginas do painel (residencial e empresarial). Em cada página verifica: sem rolagem horizontal, nenhum elemento fora da tela (exceto em áreas roláveis próprias), títulos com no máximo 3 linhas (4 abaixo de 576 px) e gráficos com a largura do contêiner. Abaixo de 992 px, confere o menu em gaveta (≤ 86% da largura, fecha com Esc). Um segundo teste redimensiona a janela de 2560 a 320 px e de volta, em passos de 80 px e sem recarregar, verificando o deslocamento do conteúdo pelo menu, o fechamento da gaveta ao voltar ao desktop e o menu recolhível persistido |
 | `screenshots.spec.js` | Capturas para a documentação em desktop, tablet e smartphone, nos temas claro e escuro (somente projeto desktop) |
+
+`responseGate.js` é o auxiliar que retém e libera respostas nos cenários de resposta atrasada.
+
+### Docker Compose (job `compose` da CI)
+
+`tests/compose/smoke.js` verifica por HTTP a pilha iniciada pelo Compose, sem dependências do npm. Não faz parte de `npm test`: exige a aplicação no ar e um administrador descartável, informados por `SMOKE_BASE_URL`, `SMOKE_STATE_FILE`, `SMOKE_ADMIN_EMAIL` e `SMOKE_ADMIN_PASSWORD`. Ele cria registros e só deve ser apontado para um ambiente descartável.
+
+| Fase | Cobertura |
+| --- | --- |
+| `inicial` | Health check, páginas públicas, três portais com as 29 fotografias comparadas por hash, demonstração do painel (cookie `__Host-`, cadastro, envio de imagem privada, encerramento) e do portal, login administrativo e publicação de notícia com imagem enviada |
+| `persistencia` | Depois de remover e recriar os contêineres com os mesmos volumes: aplicação, portais, notícia e imagem enviada, comparada por hash |
 
 Diferença entre plataformas: a pilha de fontes usa a fonte do sistema quando a Inter não está instalada. No Windows ela é a Segoe UI; no Ubuntu da CI, uma fonte bem mais larga (DejaVu Sans). Na primeira execução da CI, os títulos de destaque da página inicial e do login quebraram em uma linha a mais em 320, 1024, 1280 e 1366 px. Os tamanhos desses dois títulos foram ajustados (inclinação menor no `clamp` e 1,3rem no login abaixo de 360 px) e medidos localmente com Segoe UI, Arial, Verdana e a própria DejaVu Sans, sem alterar o critério do teste.
 
