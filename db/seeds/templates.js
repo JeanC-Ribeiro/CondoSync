@@ -249,7 +249,7 @@ export const TEMPLATES = {
       {
         titulo: 'Piscina reabre com novo sistema de aquecimento solar',
         categoria: 'sustentabilidade',
-        imagem: 'noticia-piscina.webp',
+        imagem: 'foto-piscina-solar.webp',
         destaque: true,
         dias: -3,
         resumo:
@@ -260,7 +260,7 @@ export const TEMPLATES = {
       {
         titulo: 'Assembleia geral ordinária: pauta e orientações',
         categoria: 'comunicado',
-        imagem: 'noticia-assembleia.webp',
+        imagem: 'foto-assembleia-moradores.webp',
         destaque: true,
         dias: -6,
         resumo: 'Confira a pauta da assembleia e saiba como participar presencialmente ou por procuração.',
@@ -270,7 +270,7 @@ export const TEMPLATES = {
       {
         titulo: 'Nova rotina de rondas noturnas',
         categoria: 'seguranca',
-        imagem: 'noticia-seguranca.webp',
+        imagem: 'foto-ronda-seguranca.webp',
         destaque: false,
         dias: -10,
         resumo: 'A equipe de segurança passa a realizar rondas a cada duas horas entre 22h e 6h.',
@@ -280,7 +280,7 @@ export const TEMPLATES = {
       {
         titulo: 'Limpeza das caixas d’água no próximo sábado',
         categoria: 'manutencao',
-        imagem: 'noticia-manutencao.webp',
+        imagem: 'foto-caixa-dagua.webp',
         destaque: false,
         dias: -1,
         resumo: 'O fornecimento de água será interrompido das 8h às 14h para a limpeza semestral.',
@@ -290,7 +290,7 @@ export const TEMPLATES = {
       {
         titulo: 'Horta comunitária recebe novos canteiros',
         categoria: 'comunidade',
-        imagem: 'noticia-jardim.webp',
+        imagem: 'foto-horta-comunitaria.webp',
         destaque: false,
         dias: -15,
         resumo: 'Os moradores voluntários ampliaram a horta com temperos e hortaliças orgânicas.',
@@ -300,7 +300,7 @@ export const TEMPLATES = {
       {
         titulo: 'Festa junina do Aurora: inscrições para barracas abertas',
         categoria: 'eventos',
-        imagem: 'noticia-evento.webp',
+        imagem: 'foto-festa-junina-barracas.webp',
         destaque: true,
         dias: -2,
         resumo: 'Moradores podem se inscrever para montar barracas de comidas típicas e brincadeiras.',
@@ -336,7 +336,7 @@ export const TEMPLATES = {
         dias: 9,
         hora: 17,
         duracao: 300,
-        imagem: 'evento-festa.webp',
+        imagem: 'foto-festa-junina-arraial.webp',
         descricao: 'Comidas típicas, quadrilha e brincadeiras para todas as idades. Traga sua família!',
       },
       {
@@ -345,7 +345,7 @@ export const TEMPLATES = {
         dias: 4,
         hora: 19,
         duracao: 120,
-        imagem: 'noticia-assembleia.webp',
+        imagem: 'foto-assembleia-votacao.webp',
         descricao: 'Aprovação de contas, previsão orçamentária e eleição do conselho consultivo.',
       },
       {
@@ -354,7 +354,7 @@ export const TEMPLATES = {
         dias: 2,
         hora: 9,
         duracao: 60,
-        imagem: 'noticia-piscina.webp',
+        imagem: 'foto-hidroginastica.webp',
         descricao: 'Aula aberta com instrutora convidada para moradores de todas as idades.',
       },
       {
@@ -363,7 +363,7 @@ export const TEMPLATES = {
         dias: 13,
         hora: 8,
         duracao: 180,
-        imagem: 'noticia-jardim.webp',
+        imagem: 'foto-mutirao-plantio.webp',
         descricao: 'Plantio de novas mudas e manutenção dos canteiros. Luvas e ferramentas serão fornecidas.',
       },
       {
@@ -372,7 +372,7 @@ export const TEMPLATES = {
         dias: -12,
         hora: 19,
         duracao: 150,
-        imagem: 'evento-festa.webp',
+        imagem: 'foto-cinema-ar-livre.webp',
         descricao: 'Sessão de cinema com pipoca para as famílias do condomínio.',
       },
       {
@@ -381,7 +381,7 @@ export const TEMPLATES = {
         dias: -25,
         hora: 20,
         duracao: 90,
-        imagem: 'noticia-seguranca.webp',
+        imagem: 'foto-palestra-seguranca.webp',
         descricao: 'Orientações sobre controle de acesso, golpes comuns e uso do interfone.',
       },
     ],
@@ -587,7 +587,7 @@ export const TEMPLATES = {
       {
         titulo: 'Lounge coworking amplia horário de funcionamento',
         categoria: 'negocios',
-        imagem: 'noticia-coworking.webp',
+        imagem: 'foto-coworking.webp',
         destaque: true,
         dias: -2,
         resumo: 'O espaço compartilhado passa a funcionar das 7h às 22h em dias úteis.',
@@ -597,7 +597,7 @@ export const TEMPLATES = {
       {
         titulo: 'Novo sistema de credenciamento de visitantes',
         categoria: 'seguranca',
-        imagem: 'noticia-seguranca.webp',
+        imagem: 'foto-recepcao-credenciamento.webp',
         destaque: true,
         dias: -5,
         resumo: 'Visitantes pré-cadastrados pelas empresas terão acesso mais rápido pela recepção.',
@@ -607,7 +607,7 @@ export const TEMPLATES = {
       {
         titulo: 'Manutenção preventiva do sistema de climatização',
         categoria: 'manutencao',
-        imagem: 'noticia-manutencao.webp',
+        imagem: 'foto-climatizacao.webp',
         destaque: false,
         dias: -8,
         resumo: 'A climatização central passará por manutenção nos fins de semana deste mês.',
@@ -617,7 +617,7 @@ export const TEMPLATES = {
       {
         titulo: 'Auditório disponível para eventos das empresas',
         categoria: 'eventos',
-        imagem: 'noticia-assembleia.webp',
+        imagem: 'foto-auditorio.webp',
         destaque: false,
         dias: -12,
         resumo: 'O auditório pode ser reservado para treinamentos, palestras e lançamentos.',
@@ -627,7 +627,7 @@ export const TEMPLATES = {
       {
         titulo: 'Programa de eficiência energética reduz custos em 12%',
         categoria: 'sustentabilidade',
-        imagem: 'noticia-piscina.webp',
+        imagem: 'foto-iluminacao-led.webp',
         destaque: false,
         dias: -18,
         resumo: 'Troca de iluminação por LED e automação dos andares geraram economia significativa.',
@@ -642,7 +642,7 @@ export const TEMPLATES = {
         dias: 6,
         hora: 18,
         duracao: 150,
-        imagem: 'noticia-coworking.webp',
+        imagem: 'foto-networking.webp',
         descricao:
           'Encontro entre as empresas do edifício para troca de experiências e oportunidades de parceria.',
       },
@@ -652,7 +652,7 @@ export const TEMPLATES = {
         dias: 3,
         hora: 10,
         duracao: 60,
-        imagem: 'noticia-seguranca.webp',
+        imagem: 'foto-simulado-evacuacao.webp',
         descricao: 'Simulado obrigatório de evacuação com a brigada de incêndio do edifício.',
       },
       {
@@ -661,7 +661,7 @@ export const TEMPLATES = {
         dias: 11,
         hora: 12,
         duracao: 90,
-        imagem: 'noticia-assembleia.webp',
+        imagem: 'foto-palestra-produtividade.webp',
         descricao: 'Palestra aberta às empresas sobre ergonomia, pausas ativas e saúde mental.',
       },
       {
@@ -670,7 +670,7 @@ export const TEMPLATES = {
         dias: -15,
         hora: 9,
         duracao: 480,
-        imagem: 'evento-festa.webp',
+        imagem: 'foto-feira-fornecedores.webp',
         descricao: 'Exposição de fornecedores de serviços corporativos com condições especiais.',
       },
     ],
@@ -811,7 +811,7 @@ export const TEMPLATES = {
       {
         titulo: 'Rooftop ganha nova área de convivência',
         categoria: 'comunidade',
-        imagem: 'noticia-jardim.webp',
+        imagem: 'foto-rooftop-convivencia.webp',
         destaque: true,
         dias: -4,
         resumo: 'Bancos, floreiras e iluminação cênica transformam o rooftop em ponto de encontro.',
@@ -821,7 +821,7 @@ export const TEMPLATES = {
       {
         titulo: 'Boulevard recebe feira de produtores locais',
         categoria: 'eventos',
-        imagem: 'evento-festa.webp',
+        imagem: 'foto-feira-produtores.webp',
         destaque: true,
         dias: -1,
         resumo: 'Todo primeiro sábado do mês o boulevard terá feira com produtores da região.',
@@ -831,7 +831,7 @@ export const TEMPLATES = {
       {
         titulo: 'Academia com novos equipamentos',
         categoria: 'comunidade',
-        imagem: 'noticia-coworking.webp',
+        imagem: 'foto-academia-equipamentos.webp',
         destaque: false,
         dias: -9,
         resumo: 'Esteiras e bicicletas ergométricas foram substituídas por modelos mais modernos.',
@@ -841,7 +841,7 @@ export const TEMPLATES = {
       {
         titulo: 'Orientações sobre entregas e aplicativos',
         categoria: 'seguranca',
-        imagem: 'noticia-seguranca.webp',
+        imagem: 'foto-entregas.webp',
         destaque: false,
         dias: -14,
         resumo:
@@ -857,7 +857,7 @@ export const TEMPLATES = {
         dias: 5,
         hora: 8,
         duracao: 300,
-        imagem: 'evento-festa.webp',
+        imagem: 'foto-feira-hortifruti.webp',
         descricao: 'Frutas, verduras, queijos e artesanato de produtores da região.',
       },
       {
@@ -866,7 +866,7 @@ export const TEMPLATES = {
         dias: 10,
         hora: 17,
         duracao: 180,
-        imagem: 'noticia-jardim.webp',
+        imagem: 'foto-sunset-rooftop.webp',
         descricao: 'Encontro de moradores com música ao vivo para assistir ao pôr do sol.',
       },
       {
@@ -875,7 +875,7 @@ export const TEMPLATES = {
         dias: 1,
         hora: 7,
         duracao: 60,
-        imagem: 'noticia-coworking.webp',
+        imagem: 'foto-treino-funcional.webp',
         descricao: 'Aula coletiva de treinamento funcional para moradores e colaboradores.',
       },
       {
@@ -884,7 +884,7 @@ export const TEMPLATES = {
         dias: -9,
         hora: 18,
         duracao: 90,
-        imagem: 'noticia-assembleia.webp',
+        imagem: 'foto-reuniao-lojistas.webp',
         descricao: 'Alinhamento sobre horários do boulevard e ações conjuntas de divulgação.',
       },
     ],
