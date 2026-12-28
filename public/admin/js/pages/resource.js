@@ -143,6 +143,7 @@ export function renderResourcePage(container, config, { query }) {
     tableBody
   );
   let abortController = null;
+  let active = true;
 
   const reload = () => loadList();
 
@@ -295,6 +296,7 @@ export function renderResourcePage(container, config, { query }) {
   }
 
   async function loadList() {
+    if (!active) return;
     writeQueryState(listState);
     renderHead();
     abortController?.abort();
@@ -622,5 +624,8 @@ export function renderResourcePage(container, config, { query }) {
     filterToggle.setAttribute('aria-expanded', String(open));
   });
   loadList();
-  return () => abortController?.abort();
+  return () => {
+    active = false;
+    abortController?.abort();
+  };
 }

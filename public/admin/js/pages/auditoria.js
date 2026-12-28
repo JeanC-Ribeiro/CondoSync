@@ -51,15 +51,25 @@ export function renderAuditoriaPage(container) {
   const holder = el('div');
   const footer = el('div', { class: 'table-footer' });
 
+  let abortController = null;
+
   async function load() {
+    abortController?.abort();
+    const controller = new AbortController();
+    abortController = controller;
     setChildren(holder, spinner());
     try {
-      const response = await api.get(tenantPath('/auditoria'), {
-        page,
-        pageSize: 25,
-        entidade: entidade.value,
-        acao: acao.value,
-      });
+      const response = await api.get(
+        tenantPath('/auditoria'),
+        {
+          page,
+          pageSize: 25,
+          entidade: entidade.value,
+          acao: acao.value,
+        },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) return;
       if (!response.data.length) {
         setChildren(holder, emptyState('Nenhuma ação registrada com esses filtros.', 'journal-text'));
       } else {
@@ -148,6 +158,7 @@ export function renderAuditoriaPage(container) {
         )
       );
     } catch (error) {
+      if (controller.signal.aborted) return;
       setChildren(holder, el('div', { class: 'alert alert-danger m-3', text: errorMessage(error) }));
     }
   }

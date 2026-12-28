@@ -83,19 +83,29 @@ export function renderAgendaPage(container) {
     )
     .catch(() => {});
 
+  let abortController = null;
+
   async function load() {
+    abortController?.abort();
+    const controller = new AbortController();
+    abortController = controller;
     title.textContent = `${MONTHS[month].charAt(0).toUpperCase()}${MONTHS[month].slice(1)} de ${year}`;
     const days = monthMatrix(year, month);
     setChildren(calendarHolder, spinner());
     try {
-      const response = await api.get(tenantPath('/agendamentos'), {
-        periodo_de: days[0],
-        periodo_ate: days.at(-1),
-        servico_id: servicoSelect.value,
-        pageSize: 100,
-        sort: 'inicio',
-        order: 'asc',
-      });
+      const response = await api.get(
+        tenantPath('/agendamentos'),
+        {
+          periodo_de: days[0],
+          periodo_ate: days.at(-1),
+          servico_id: servicoSelect.value,
+          pageSize: 100,
+          sort: 'inicio',
+          order: 'asc',
+        },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) return;
       const byDay = new Map();
       for (const item of response.data) {
         const key = localDateKey(item.inicio);
@@ -171,6 +181,7 @@ export function renderAgendaPage(container) {
             )
       );
     } catch (error) {
+      if (controller.signal.aborted) return;
       setChildren(calendarHolder, el('div', { class: 'alert alert-danger m-3', text: errorMessage(error) }));
     }
   }
