@@ -394,12 +394,14 @@ function renderDashboard(container, data) {
   );
 }
 
-export async function renderDashboardPage(container) {
+export async function renderDashboardPage(container, { signal }) {
   setChildren(container, spinner());
   try {
-    const response = await api.get(tenantPath('/dashboard'));
+    const response = await api.get(tenantPath('/dashboard'), undefined, { signal });
+    if (signal.aborted) return;
     renderDashboard(container, response.data);
   } catch (error) {
+    if (signal.aborted) return;
     setChildren(
       container,
       pageHeader('Visão geral'),

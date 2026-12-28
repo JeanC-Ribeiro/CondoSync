@@ -56,11 +56,12 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | `uploads-public.test.js` (10) | Conversão para WebP, visibilidade pública/privada, conteúdo falso com extensão de imagem, SVG/GIF, finalidade, 413, imagem de outro condomínio; portal só com conteúdo publicado, sem dados pessoais, portais ocultos, SEO escapado, somente leitura |
 | `system.test.js` (9) | Health check, CSP e cabeçalhos, 404 JSON/HTML, arquivos sensíveis inacessíveis, OpenAPI (caminhos esperados, parâmetros declarados, sem `senha_hash`), séries de gráficos, PDFs válidos de todos os relatórios, dashboard por condomínio |
 
-### End-to-end (38 execuções: 36 aprovadas e 2 ignoradas de propósito — 13 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
+### End-to-end (52 execuções: 50 aprovadas e 2 ignoradas de propósito — 20 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
 
 | Arquivo | Cobertura |
 | --- | --- |
 | `admin.spec.js` | Redirecionamento sem sessão, erro de login, fluxo demonstrativo completo (dashboard com gráficos, cadastro e busca de morador, detalhes do chamado, tema persistido no desktop, menu lateral e ausência de rolagem horizontal no mobile, encerramento com sessão invalidada, sem erros de console), restauração de dados |
+| `navigation.spec.js` | Respostas atrasadas no painel, retidas e liberadas pelo próprio teste, sem esperas por tempo: dashboard, relatórios e "Condomínio e portal" (sucesso, erro e salvamento) não substituem a página aberta depois; navegação rápida com respostas fora de ordem; troca de condomínio durante o carregamento |
 | `portal.spec.js` | Landing e lista de portais, navegação no portal (notícia, eventos, enquetes, gráfico), 404 de portal e de conteúdo |
 | `portal-area.spec.js` | Página de entrada (`noindex`, sem cadastro público, validação e erro genérico), morador da demonstração votando uma única vez com confirmação e histórico sem a opção, colaborador em tela de tablet (820×1180) com o painel bloqueado, e o fluxo administração → senha temporária → troca obrigatória → voto → "Voto secreto" no painel (somente desktop); todos verificam a ausência de rolagem horizontal |
 | `accessibility.spec.js` | Em 8 páginas públicas e do portal e no painel (dashboard, listagem, formulário), nos temas claro e escuro conforme a preferência do sistema: campos com rótulo, controles com nome acessível, imagens com `alt`, ids únicos, `lang`, `h1`, contraste WCAG AA (logotipos isentos), link "Pular para o conteúdo", ordem de foco no login, modal fechando com Esc, nenhum erro de console e nenhum recurso com resposta ≥ 400 |

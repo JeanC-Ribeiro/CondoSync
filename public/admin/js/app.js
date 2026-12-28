@@ -117,13 +117,16 @@ const NAVIGATION = [
 ];
 
 const PAGES = {
-  '': { title: 'Dashboard', render: (container) => renderDashboardPage(container) },
+  '': { title: 'Dashboard', render: (container, { signal }) => renderDashboardPage(container, { signal }) },
   agenda: { title: 'Agenda', render: (container) => renderAgendaPage(container) },
-  relatorios: { title: 'Relatórios', render: (container) => renderRelatoriosPage(container) },
+  relatorios: {
+    title: 'Relatórios',
+    render: (container, { signal }) => renderRelatoriosPage(container, { signal }),
+  },
   auditoria: { title: 'Auditoria', render: (container) => renderAuditoriaPage(container) },
   condominio: {
     title: 'Condomínio e portal',
-    render: (container) => renderConfiguracoesPage(container, { refreshSession }),
+    render: (container, { signal }) => renderConfiguracoesPage(container, { refreshSession, signal }),
   },
   condominios: {
     title: 'Condomínios',
@@ -374,7 +377,9 @@ function handleRoute(url) {
   if (resource) {
     cleanup = renderResourcePage(content, resource, { query: url.searchParams });
   } else if (page) {
-    page.render(content);
+    const controller = new AbortController();
+    cleanup = () => controller.abort();
+    page.render(content, { signal: controller.signal });
   } else {
     renderNotFound();
   }

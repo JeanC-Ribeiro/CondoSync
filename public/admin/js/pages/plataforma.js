@@ -509,10 +509,12 @@ export function renderAdministradoresPage(container) {
   reload();
 }
 
-export async function renderConfiguracoesPage(container, { refreshSession }) {
+export async function renderConfiguracoesPage(container, { refreshSession, signal }) {
+  if (signal.aborted) return;
   setChildren(container, spinner());
   try {
-    const response = await api.get(`/condominios/${state.condominio.id}`);
+    const response = await api.get(`/condominios/${state.condominio.id}`, undefined, { signal });
+    if (signal.aborted) return;
     const record = response.data;
     const details = el(
       'dl',
@@ -572,7 +574,7 @@ export async function renderConfiguracoesPage(container, { refreshSession }) {
                 platform: isPlatformAdmin(),
                 onSaved: () => {
                   refreshSession();
-                  renderConfiguracoesPage(container, { refreshSession });
+                  renderConfiguracoesPage(container, { refreshSession, signal });
                 },
               }),
           },
@@ -583,6 +585,7 @@ export async function renderConfiguracoesPage(container, { refreshSession }) {
       el('section', { class: 'surface' }, el('div', { class: 'surface-body' }, details, images))
     );
   } catch (error) {
+    if (signal.aborted) return;
     setChildren(container, el('div', { class: 'alert alert-danger', text: errorMessage(error) }));
   }
 }

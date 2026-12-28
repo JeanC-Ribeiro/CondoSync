@@ -171,14 +171,15 @@ function reportCard(report) {
   );
 }
 
-export async function renderRelatoriosPage(container) {
+export async function renderRelatoriosPage(container, { signal }) {
   const available = new Set(
     (
       await api
-        .get(tenantPath('/relatorios'))
+        .get(tenantPath('/relatorios'), undefined, { signal })
         .catch(() => ({ data: REPORTS.map((report) => ({ nome: report.nome })) }))
     ).data.map((item) => item.nome)
   );
+  if (signal.aborted) return;
   const cards = REPORTS.filter((report) => available.has(report.nome) && (!report.when || report.when())).map(
     reportCard
   );
