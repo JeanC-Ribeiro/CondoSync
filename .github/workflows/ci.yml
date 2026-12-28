@@ -12,8 +12,8 @@ jobs:
   qualidade:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -26,7 +26,7 @@ jobs:
   imagem:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cp docker/compose.env.example docker/compose.env
       - run: docker compose --env-file docker/compose.env config --quiet
       - run: docker compose --env-file docker/compose.env --profile proxy config --quiet
@@ -59,8 +59,8 @@ jobs:
       SESSION_SECRET: ci-session-secret-somente-para-testes-automatizados
       CONDOSYNC_SKIP_DOTENV: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -71,7 +71,7 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
