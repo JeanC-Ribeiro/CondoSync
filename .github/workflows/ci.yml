@@ -130,6 +130,8 @@ jobs:
           test -z "$(docker inspect --format '{{range .NetworkSettings.Ports}}{{range .}}{{.HostPort}}{{end}}{{end}}' "$(docker compose ps -q db)")"
           test "$(docker compose exec -T app id -un)" = node
           docker compose exec -T app node --version
+      - name: Conferir segregação das credenciais e recusa das senhas de exemplo
+        run: bash tests/compose/credentials.sh
       - name: Criar administrador descartável
         run: >-
           docker compose exec -T -e ADMIN_PASSWORD="$SMOKE_ADMIN_PASSWORD" app

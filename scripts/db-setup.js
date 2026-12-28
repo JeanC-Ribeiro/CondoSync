@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
+import { assertNoExampleDatabasePasswords } from '../src/config/exampleCredentials.js';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
 const envPath = path.join(projectRoot, '.env');
@@ -156,6 +157,13 @@ async function main() {
     printHelp();
     process.exitCode = 1;
     return;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    assertNoExampleDatabasePasswords(process.env, [
+      'PG_ADMIN_URL',
+      'CONDOSYNC_MIGRATOR_PASSWORD',
+      'CONDOSYNC_APP_PASSWORD',
+    ]);
   }
   const migratorPassword = process.env.CONDOSYNC_MIGRATOR_PASSWORD || generatePassword();
   const appPassword = process.env.CONDOSYNC_APP_PASSWORD || generatePassword();

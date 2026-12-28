@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
+import { assertNoExampleDatabasePasswords, isExampleSessionSecret } from './exampleCredentials.js';
 
 const projectRoot = path.resolve(import.meta.dirname, '..', '..');
 
@@ -50,11 +51,6 @@ const schema = z.object({
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error', 'silent']).default('info'),
 });
 
-const INSECURE_SECRETS = [
-  'GERE_UM_VALOR_ALEATORIO_COM_PELO_MENOS_32_CARACTERES',
-  'gere-um-valor-aleatorio-com-pelo-menos-32-caracteres',
-];
-
 function resolveTestDatabase(values) {
   if (values.NODE_ENV !== 'test') {
     return values;
@@ -91,8 +87,11 @@ function buildConfig() {
   }
   const values = resolveTestDatabase(parsed.data);
   const isProduction = values.NODE_ENV === 'production';
-  if (isProduction && INSECURE_SECRETS.includes(values.SESSION_SECRET)) {
+  if (isProduction && isExampleSessionSecret(values.SESSION_SECRET)) {
     throw new Error('SESSION_SECRET padrão não pode ser utilizado em produção.');
+  }
+  if (isProduction) {
+    assertNoExampleDatabasePasswords(values, ['DATABASE_URL', 'MIGRATION_DATABASE_URL']);
   }
   if (isProduction && values.DATABASE_SSL && !values.DATABASE_SSL_REJECT_UNAUTHORIZED) {
     throw new Error('A validação do certificado do PostgreSQL não pode ser desativada em produção.');
