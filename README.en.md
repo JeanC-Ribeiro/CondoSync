@@ -52,7 +52,7 @@ This repository is that **independent, modernized reconstruction**. It uses a di
 
 | Layer | Technologies |
 | --- | --- |
-| Server | Node.js 20 (ESM), Express 5, zod 4, helmet, express-rate-limit, multer, sharp, PDFKit |
+| Server | Node.js 24 LTS (ESM), Express 5, zod 4, helmet, express-rate-limit, multer, sharp, PDFKit |
 | Database | PostgreSQL 15+ (`pg`), versioned SQL migrations with checksums |
 | Frontend | Framework-free HTML, CSS and JavaScript (ES modules), Bootstrap 5.3, Bootstrap Icons, Chart.js 4 — all served locally |
 | Quality | `node:test` + supertest, Playwright, ESLint 9, Prettier, GitHub Actions |
@@ -98,7 +98,7 @@ Details in [docs/banco-de-dados.md](docs/banco-de-dados.md) (Portuguese).
 
 ### Requirements
 
-- Node.js ≥ 20.12 and npm.
+- Node.js 24 LTS and npm.
 - A PostgreSQL 15+ server where you can create roles and databases (or Docker).
 
 ### Docker Compose

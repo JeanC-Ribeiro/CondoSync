@@ -52,7 +52,7 @@ Este repositório é essa **reconstrução independente e modernizada**. A stack
 
 | Camada | Tecnologias |
 | --- | --- |
-| Servidor | Node.js 20 (ESM), Express 5, zod 4, helmet, express-rate-limit, multer, sharp, PDFKit |
+| Servidor | Node.js 24 LTS (ESM), Express 5, zod 4, helmet, express-rate-limit, multer, sharp, PDFKit |
 | Banco | PostgreSQL 15+ (`pg`), migrations SQL versionadas com checksum |
 | Frontend | HTML, CSS e JavaScript (módulos ES) sem framework, Bootstrap 5.3, Bootstrap Icons, Chart.js 4 — servidos localmente |
 | Qualidade | `node:test` + supertest, Playwright, ESLint 9, Prettier, GitHub Actions |
@@ -98,7 +98,7 @@ Detalhes em [docs/banco-de-dados.md](docs/banco-de-dados.md).
 
 ### Requisitos
 
-- Node.js ≥ 20.12 e npm.
+- Node.js 24 LTS e npm.
 - Um servidor PostgreSQL 15+ no qual você possa criar papéis e bancos (ou Docker).
 
 ### Com Docker Compose
