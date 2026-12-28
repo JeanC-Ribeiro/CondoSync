@@ -36,8 +36,7 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 
 ## Não executado ou não verificado
 
-- **Docker**: a pilha do Compose (banco, preparação e aplicação) é executada no job `compose` da CI, não na máquina de desenvolvimento, que não tem Docker. O perfil `proxy` (Caddy com HTTPS) foi validado só na configuração, e o procedimento de backup e restauração com o Compose ainda não foi executado.
-- **Node.js 20**: a aplicação, a imagem e a CI usam a versão 20, cujo suporte oficial terminou em abril de 2026. A migração para uma versão LTS vigente ainda não foi avaliada.
+- **HTTPS do Compose**: a pilha (banco, preparação e aplicação) e o procedimento de backup e restauração são executados no job `compose` da CI. O perfil `proxy` (Caddy com certificado automático) foi validado só na configuração, porque depende de um domínio real.
 - **Navegadores**: os testes e2e rodaram no Chrome do sistema. Firefox, Safari e o Chromium do Playwright não foram testados (o Chromium do Playwright não estava instalado e não foi baixado).
 - **Acessibilidade**: há HTML semântico, rótulos de formulário, `aria-*` em controles, foco visível e contraste definido nos dois temas, mas **nenhuma auditoria automatizada** (axe, Lighthouse) foi executada.
 - **Desempenho e carga**: não medidos.
@@ -50,7 +49,6 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 - Votos administrativos antigos sem documento contam como eleitor `usr:<id>`: um recadastro sem CPF não é reconhecido como a mesma pessoa.
 - Rate limiting em memória, por instância.
 - Armazenamento de arquivos em disco local ou no PostgreSQL; sem armazenamento em nuvem.
-- A dependência `sharp` emite um aviso experimental do Node 20 ao importar seu próprio `package.json`; não afeta o funcionamento.
 
 ## Ambiente de desenvolvimento
 

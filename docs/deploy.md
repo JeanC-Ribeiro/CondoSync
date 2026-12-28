@@ -91,7 +91,7 @@ O Compose conecta a aplicação ao PostgreSQL pela rede interna dos containers, 
 
 ## Produção (servidor próprio)
 
-1. Node.js 20 LTS e PostgreSQL 15+; `npm ci --omit=dev`.
+1. Node.js 24 LTS e PostgreSQL 15+; `npm ci --omit=dev`.
 2. `NODE_ENV=production`, `SESSION_SECRET` aleatório (por exemplo `openssl rand -base64 48`), `PUBLIC_URL`/`ADMIN_URL`/`ALLOWED_ORIGINS` com o domínio HTTPS.
 3. Proxy reverso com TLS (nginx, Caddy) encaminhando para `HOST:PORT`, com `TRUST_PROXY=1`. A aplicação não comprime respostas: ative gzip, zstd ou brotli no proxy (o CSS do Bootstrap e o Chart.js somam cerca de 450 KB sem compressão; o `docker/Caddyfile` já faz isso). Em produção, `/vendor` é servido com `max-age=1 dia`; os arquivos do próprio aplicativo (`/assets`, `/admin/js`, `/blog/js`) usam `max-age=0` com ETag, porque as URLs não têm versão e um cache longo manteria JavaScript antigo misturado com o novo depois de uma atualização. Não configure cache longo para esses caminhos no proxy.
 4. Banco PostgreSQL com TLS: `DATABASE_SSL=true`, mantendo `DATABASE_SSL_REJECT_UNAUTHORIZED=true`. Não coloque `sslmode` na URL: os parâmetros da URL têm precedência sobre essas variáveis no driver `pg`.
@@ -139,14 +139,45 @@ docker run --rm -v condosync_uploads:/dados -v "$PWD":/destino alpine \
   tar czf /destino/uploads-$(date +%F).tar.gz -C /dados .
 ```
 
-Restauração:
+Restauração (substitua `DATA` pela data do arquivo):
 
-1. Pare a aplicação: `docker compose stop app`.
-2. Restaure num banco novo e confira antes de trocar: `createdb -U condosync_bootstrap -O condosync_migrator condosync_restaurado` e `pg_restore -U condosync_bootstrap -d condosync_restaurado --no-owner --role=condosync_migrator arquivo.dump` (comandos executados com `docker compose exec -T db`).
-3. Rode `npm run db:verify` apontando `DATABASE_URL`/`MIGRATION_DATABASE_URL` para o banco restaurado; as permissões do papel `condosync_app` são reaplicadas por `npm run db:setup` se necessário.
-4. Renomeie os bancos (`alter database condosync rename to condosync_antigo; alter database condosync_restaurado rename to condosync;`), restaure o volume `uploads` e suba a aplicação. Só apague o banco antigo depois de validar.
+1. Pare a aplicação e restaure num banco novo, sem tocar no atual:
 
-A sequência acima, com os comandos do Compose, ainda não foi executada. O procedimento equivalente com `pg_dump`/`pg_restore` locais foi ensaiado na auditoria técnica: dump do banco de desenvolvimento restaurado num banco de teste descartável, com `db:verify` e contagens conferidos.
+   ```bash
+   docker compose --env-file docker/compose.env stop app
+   docker compose --env-file docker/compose.env exec -T db \
+     createdb -U condosync_bootstrap -O condosync_migrator condosync_restaurado
+   docker compose --env-file docker/compose.env exec -T db \
+     pg_restore -U condosync_bootstrap -d condosync_restaurado --no-owner \
+     --role=condosync_migrator --exit-on-error < condosync-DATA.dump
+   ```
+
+2. Confira o banco restaurado antes da troca:
+
+   ```bash
+   docker compose --env-file docker/compose.env run --rm --no-deps setup sh -c \
+     'DATABASE_URL="${DATABASE_URL%/*}/condosync_restaurado" MIGRATION_DATABASE_URL="${MIGRATION_DATABASE_URL%/*}/condosync_restaurado" node scripts/db-verify.js'
+   ```
+
+3. Troque os bancos:
+
+   ```bash
+   docker compose --env-file docker/compose.env exec -T db \
+     psql -U condosync_bootstrap -d postgres -v ON_ERROR_STOP=1 \
+     -c 'alter database condosync rename to condosync_antigo' \
+     -c 'alter database condosync_restaurado rename to condosync'
+   ```
+
+4. Restaure os uploads. A extração sobrescreve arquivos de mesmo nome e mantém os demais:
+
+   ```bash
+   docker run --rm -v condosync_uploads:/dados -v "$PWD":/origem alpine \
+     tar xzf /origem/uploads-DATA.tar.gz -C /dados
+   ```
+
+5. Suba com `docker compose --env-file docker/compose.env up -d`. O serviço `setup` reaplica as permissões do banco. Só apague `condosync_antigo` depois de validar.
+
+Esse procedimento é executado a cada CI por `tests/compose/backup-restore.sh`, com dados fictícios: backup, remoção de uma publicação e de todos os uploads, restauração, comparação do banco (contagem e hash de cada tabela, sequências, índices, restrições, gatilhos e permissões) e dos arquivos (hash, dono e permissões) e nova verificação da aplicação. O ensaio usa o mesmo servidor PostgreSQL; a restauração em outra máquina também exige recriar os papéis, o que o serviço `setup` faz.
 
 ## Integração contínua
 
@@ -156,6 +187,6 @@ A sequência acima, com os comandos do Compose, ainda não foi executada. O proc
 2. **imagem** — valida o Compose com e sem o perfil `proxy` (`docker compose config`) e constrói a imagem (`docker build`), sem publicar;
 3. **testes** — PostgreSQL 16 como serviço, `db:setup`, `db:migrate`, `db:verify`, `npm test`, instalação do Chromium e `test:e2e` (o servidor dos testes e2e migra e popula o banco `condosync_teste` antes de subir); relatórios do Playwright são anexados em caso de falha;
 
-4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, os três portais, a demonstração e o envio de imagem. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens e remove tudo.
+4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, os três portais, a demonstração, o envio de imagem, os relatórios em PDF, as sessões e a votação. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens, ensaia backup e restauração e remove tudo.
 
 O perfil `proxy` é validado só na configuração: a emissão do certificado depende de um domínio real apontado para o servidor.

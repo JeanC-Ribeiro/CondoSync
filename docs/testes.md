@@ -77,8 +77,13 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 
 | Fase | Cobertura |
 | --- | --- |
-| `inicial` | Health check, páginas públicas, três portais com as 29 fotografias comparadas por hash, demonstração do painel (cookie `__Host-`, cadastro, envio de imagem privada, encerramento) e do portal, login administrativo e publicação de notícia com imagem enviada |
-| `persistencia` | Depois de remover e recriar os contêineres com os mesmos volumes: aplicação, portais, notícia e imagem enviada, comparada por hash |
+| `inicial` | Health check, páginas públicas, três portais com as 29 fotografias comparadas por hash, demonstração do painel (cookie `__Host-`, cadastro, envio de imagem privada, encerramento) e do portal, login administrativo, publicação de notícia com imagem enviada, relatórios em PDF, acesso de morador com troca de senha, voto único e encerramento das sessões |
+| `persistencia` | Depois de recriar os contêineres ou de restaurar o backup: aplicação, portais, notícia e imagem enviada (comparada por hash), relatórios, acesso do morador e voto, com recusa de um segundo voto |
+| `perda` | Remove a publicação criada, para que a restauração tenha o que recuperar |
+
+`tests/compose/backup-restore.sh` executa o procedimento de [deploy.md](deploy.md) e compara banco e arquivos antes e depois; `fingerprint.sql` gera a conferência do banco.
+
+`npm test` usa padrões de arquivo no `node --test`, que deixou de aceitar diretórios; por isso exige Node.js 24.
 
 Diferença entre plataformas: a pilha de fontes usa a fonte do sistema quando a Inter não está instalada. No Windows ela é a Segoe UI; no Ubuntu da CI, uma fonte bem mais larga (DejaVu Sans). Na primeira execução da CI, os títulos de destaque da página inicial e do login quebraram em uma linha a mais em 320, 1024, 1280 e 1366 px. Os tamanhos desses dois títulos foram ajustados (inclinação menor no `clamp` e 1,3rem no login abaixo de 360 px) e medidos localmente com Segoe UI, Arial, Verdana e a própria DejaVu Sans, sem alterar o critério do teste.
 
