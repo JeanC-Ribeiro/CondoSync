@@ -1,7 +1,9 @@
 import { el, icon, setChildren } from '/admin/js/dom.js';
 import { formatDate, formatDateTime, formatNumber, formatTime, label } from '/admin/js/format.js';
 import {
+  clearSessionNotice,
   demoOffer,
+  isDemoPortal,
   renderAccount,
   renderDemoBanner,
   renderLogin,
@@ -14,10 +16,12 @@ const slug = document.querySelector('meta[name="condosync-portal"]').content;
 const main = document.getElementById('conteudo');
 const base = `/blog/${slug}`;
 const apiBase = `/api/v1/publico/condominios/${encodeURIComponent(slug)}`;
+const DEMO_CHECKED_SECTIONS = new Set(['entrar', 'minha-conta']);
 const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 let portalInfo = null;
 let currentChart = null;
 let routeSeq = 0;
+let demoEnded = false;
 
 function viewFor(seq) {
   return (...nodes) => {
@@ -830,6 +834,51 @@ function renderNotFound() {
   );
 }
 
+function renderDemoEnded() {
+  demoEnded = true;
+  document.title = 'Demonstração encerrada — CondoSync';
+  document.getElementById('portal-brand').href = '/blog';
+  document.getElementById('portal-demo-banner').classList.add('d-none');
+  document.getElementById('preview-banner').classList.add('d-none');
+  setChildren(document.getElementById('portal-menu'));
+  setChildren(document.getElementById('portal-user'));
+  setChildren(
+    main,
+    el(
+      'section',
+      { class: 'portal-section' },
+      el(
+        'div',
+        { class: 'container text-center' },
+        el('h1', { class: 'h3', text: 'Demonstração encerrada' }),
+        el('p', {
+          class: 'news-meta',
+          text: 'Esta cópia temporária foi encerrada, expirou ou não está mais disponível nesta sessão. Os portais públicos continuam abertos.',
+        }),
+        el('a', { class: 'btn btn-primary', href: '/blog', text: 'Ver portais públicos' })
+      )
+    )
+  );
+}
+
+async function demoUnavailable() {
+  if (!isDemoPortal(slug)) return false;
+  try {
+    await fetchJson('/sobre');
+    return false;
+  } catch (error) {
+    return error instanceof NotFoundError;
+  }
+}
+
+async function renderMissing() {
+  const seq = routeSeq;
+  const unavailable = await demoUnavailable();
+  if (seq !== routeSeq) return;
+  if (unavailable) renderDemoEnded();
+  else renderNotFound();
+}
+
 function renderChrome(info) {
   document.getElementById('portal-name').textContent = info.nome;
   document.getElementById('portal-slogan').textContent =
@@ -915,7 +964,9 @@ function watchMenuOverflow() {
 
 async function route() {
   routeSeq += 1;
-  const show = viewFor(routeSeq);
+  const seq = routeSeq;
+  const show = viewFor(seq);
+  clearSessionNotice();
   currentChart?.destroy();
   currentChart = null;
   const segments = window.location.pathname
@@ -937,6 +988,8 @@ async function route() {
     )
   );
   try {
+    if (isDemoPortal(slug) && DEMO_CHECKED_SECTIONS.has(section)) await fetchJson('/sobre');
+    if (seq !== routeSeq) return;
     if (!section) await renderHome();
     else if (section === 'noticias' && !item) await renderNewsList();
     else if (section === 'noticias') await renderNewsItem(item);
@@ -947,7 +1000,8 @@ async function route() {
     else if (section === 'sobre' && !item) await renderAbout();
     else if (section === 'entrar' && !item) await renderLogin(ctx);
     else if (section === 'minha-conta' && !item) await renderAccount(ctx);
-    else renderNotFound();
+    else await renderMissing();
+    if (demoEnded) return;
     const heading = main.querySelector('h1');
     if (heading && segments.length) {
       document.title = heading.textContent.includes(portalInfo.nome)
@@ -955,8 +1009,9 @@ async function route() {
         : `${heading.textContent} — ${portalInfo.nome}`;
     } else if (!segments.length) document.title = `${portalInfo.nome} — Portal do condomínio`;
   } catch (error) {
-    if (error instanceof NotFoundError) renderNotFound();
-    else
+    if (error instanceof NotFoundError) {
+      if (seq === routeSeq) await renderMissing();
+    } else
       show(
         el(
           'div',
@@ -975,6 +1030,7 @@ document.addEventListener('click', (event) => {
 });
 
 session.onChange(() => {
+  if (demoEnded) return;
   renderUserArea(ctx);
   renderDemoBanner(ctx);
 });
@@ -997,7 +1053,7 @@ async function init() {
     renderDemoBanner(ctx);
     await route();
   } catch (error) {
-    if (error instanceof NotFoundError) renderNotFound();
+    if (error instanceof NotFoundError) await renderMissing();
     else
       show(
         el(

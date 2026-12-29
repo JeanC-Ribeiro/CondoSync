@@ -1,8 +1,9 @@
 import { el, icon, setChildren } from '/admin/js/dom.js';
 import { formatDateTime, formatTime, label } from '/admin/js/format.js';
-import { PortalApiError, startPortalDemo } from './session.js';
+import { PortalApiError, PortalSessionReplacedError, startPortalDemo } from './session.js';
 
 const PERFIL_LABEL = { morador: 'Morador', colaborador: 'Colaborador' };
+const SESSION_NOTICE_ID = 'portal-session-notice';
 const PUBLICO_LABEL = {
   todos: 'Moradores e colaboradores',
   moradores: 'Moradores',
@@ -67,7 +68,7 @@ function field({ id, labelText, type = 'text', autocomplete, help, required = tr
 }
 
 export function isDemoPortal(slug) {
-  return /-demo-[a-z0-9]+$/.test(slug);
+  return /-demo-[0-9a-f]{8}$/.test(slug);
 }
 
 export function demoOffer(ctx, { compact = false } = {}) {
@@ -117,6 +118,65 @@ export function demoOffer(ctx, { compact = false } = {}) {
   );
 }
 
+export function clearSessionNotice() {
+  document.getElementById(SESSION_NOTICE_ID)?.remove();
+}
+
+function showSessionNotice(ctx, tone, iconName, text) {
+  clearSessionNotice();
+  const notice = el(
+    'div',
+    { id: SESSION_NOTICE_ID, class: 'container pt-4' },
+    alertBox(tone, iconName, text)
+  );
+  ctx.main.before(notice);
+  notice.scrollIntoView({ block: 'center' });
+}
+
+function setLogoutDisabled(disabled) {
+  document.querySelectorAll('[data-portal-logout]').forEach((button) => {
+    button.disabled = disabled;
+  });
+}
+
+async function endSession(ctx, button) {
+  const { demo, email } = ctx.session.current.conta;
+  clearSessionNotice();
+  setLogoutDisabled(true);
+  try {
+    await ctx.session.logout();
+  } catch (error) {
+    setLogoutDisabled(false);
+    if (error instanceof PortalSessionReplacedError) {
+      const active = ctx.session.current?.conta;
+      const sameAccount = active?.email === email;
+      if (!sameAccount) await ctx.navigate('/minha-conta');
+      showSessionNotice(
+        ctx,
+        'info',
+        'info-circle',
+        sameAccount
+          ? 'Você entrou novamente com esta conta em outra aba, e essa sessão continua conectada. Para encerrá-la, use o botão Sair novamente.'
+          : `Outra conta entrou neste portal em outra aba e continua conectada: ${active?.nome}. Para encerrá-la, use o botão Sair novamente.`
+      );
+      return;
+    }
+    showSessionNotice(
+      ctx,
+      'danger',
+      'exclamation-octagon',
+      'Não foi possível confirmar o encerramento da sessão. Sua conta pode continuar conectada neste navegador. Verifique a conexão e tente sair novamente.'
+    );
+    button.focus({ preventScroll: true });
+    return;
+  }
+  if (demo) {
+    window.location.replace('/blog');
+    return;
+  }
+  await ctx.navigate('/entrar?saiu=1');
+}
+
 export function renderUserArea(ctx) {
   const holder = document.getElementById('portal-user');
   const session = ctx.session.current;
@@ -151,10 +211,8 @@ export function renderUserArea(ctx) {
         class: 'btn btn-sm portal-logout-button',
         title: 'Sair',
         'aria-label': 'Sair',
-        onclick: async () => {
-          await ctx.session.logout();
-          ctx.navigate(session.conta.demo ? '' : '/entrar?saiu=1');
-        },
+        'data-portal-logout': '',
+        onclick: (event) => endSession(ctx, event.currentTarget),
       },
       icon('box-arrow-right')
     )
@@ -187,10 +245,8 @@ export function renderDemoBanner(ctx) {
         type: 'button',
         class: 'btn btn-sm btn-light',
         text: 'Encerrar demonstração',
-        onclick: async () => {
-          await ctx.session.logout();
-          window.location.assign('/blog');
-        },
+        'data-portal-logout': '',
+        onclick: (event) => endSession(ctx, event.currentTarget),
       })
     )
   );

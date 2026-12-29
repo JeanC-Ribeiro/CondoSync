@@ -6,15 +6,21 @@ export class PortalApiError extends Error {
   }
 }
 
+export class PortalSessionReplacedError extends Error {}
+
 export function createPortalSession(slug) {
   const apiBase = `/api/v1/portal/${encodeURIComponent(slug)}`;
   const listeners = new Set();
   let current = null;
+  let pendingLogout = null;
 
-  async function request(url, { method = 'GET', body } = {}) {
+  async function request(
+    url,
+    { method = 'GET', body, csrfToken = current?.csrfToken, expectNoContent = false } = {}
+  ) {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    if (method !== 'GET' && current?.csrfToken) headers['X-CSRF-Token'] = current.csrfToken;
+    if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
     const response = await fetch(url, {
       method,
       headers,
@@ -23,7 +29,7 @@ export function createPortalSession(slug) {
     });
     if (response.status === 204) return null;
     const payload = await response.json().catch(() => null);
-    if (!response.ok) throw new PortalApiError(response.status, payload);
+    if (!response.ok || expectNoContent) throw new PortalApiError(response.status, payload);
     return payload;
   }
 
@@ -39,6 +45,33 @@ export function createPortalSession(slug) {
       if (error instanceof PortalApiError && error.status === 401 && current) set(null);
       throw error;
     }
+  }
+
+  function requestLogout(target) {
+    const options = { csrfToken: target.csrfToken, expectNoContent: true };
+    return target.conta.demo
+      ? request('/api/v1/demo/portal', { ...options, method: 'DELETE' })
+      : request(`${apiBase}/logout`, { ...options, method: 'POST' });
+  }
+
+  async function confirmLogout(target) {
+    try {
+      await requestLogout(target);
+    } catch (error) {
+      const { data: active } = await request(`${apiBase}/sessao`);
+      if (active === null) return;
+      if (active?.csrfToken && active.csrfToken !== target.csrfToken) {
+        set(active);
+        throw new PortalSessionReplacedError();
+      }
+      throw error;
+    }
+  }
+
+  async function endCurrentSession() {
+    if (!current) return;
+    await confirmLogout(current);
+    set(null);
   }
 
   return {
@@ -58,13 +91,11 @@ export function createPortalSession(slug) {
       set(response.data);
       return current;
     },
-    async logout() {
-      if (current?.conta.demo) {
-        await request('/api/v1/demo/portal', { method: 'DELETE' }).catch(() => null);
-      } else {
-        await request(`${apiBase}/logout`, { method: 'POST' }).catch(() => null);
-      }
-      set(null);
+    logout() {
+      pendingLogout ??= endCurrentSession().finally(() => {
+        pendingLogout = null;
+      });
+      return pendingLogout;
     },
     async changePassword(senhaAtual, novaSenha) {
       await guarded(() =>
