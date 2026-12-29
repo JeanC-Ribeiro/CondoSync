@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
   accountOf,
-  closeTestDatabase,
   createPanelFixtures,
   PANEL_ADMINS,
   PANEL_PASSWORD,
@@ -106,10 +105,7 @@ test.describe('páginas privadas restauradas pelo navegador', () => {
     await recordRestorations(page);
   });
 
-  test.afterAll(async () => {
-    await removePanelFixtures();
-    await closeTestDatabase();
-  });
+  test.afterAll(removePanelFixtures);
 
   test('painel: Voltar e Avançar após Sair levam ao login, sem dados privados', async ({ page }) => {
     await openPanel(page);

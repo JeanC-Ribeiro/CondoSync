@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { collectErrors, startDemo } from './helpers.js';
 import {
   accountOf,
-  closeTestDatabase,
   condominioExists,
   createPortalFixtures,
   expirePortalSessions,
@@ -43,6 +42,7 @@ async function openDemo(page, slug, perfil) {
   await page.getByRole('button', { name: `Experimentar como ${perfil}` }).click();
   await page.waitForURL(/-demo-[0-9a-f]{8}$/);
   await expect(sair(page)).toBeVisible();
+  await expect(page.locator('.portal-hero')).toBeVisible();
   const demoSlug = new URL(page.url()).pathname.split('/')[2];
   await trackDemo(demoSlug);
   return demoSlug;
@@ -88,10 +88,7 @@ async function expectDemoEnded(page) {
 test.describe('encerramento de sessão do portal', () => {
   test.beforeAll(createPortalFixtures);
 
-  test.afterAll(async () => {
-    await removePortalFixtures();
-    await closeTestDatabase();
-  });
+  test.afterAll(removePortalFixtures);
 
   for (const [slug, perfil] of PERFIS) {
     test(`Sair e Encerrar têm o mesmo destino na demonstração ${slug} como ${perfil}`, async ({ page }) => {

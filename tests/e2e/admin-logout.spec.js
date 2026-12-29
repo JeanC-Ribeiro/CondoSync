@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { startDemo } from './helpers.js';
 import {
   accountOf,
-  closeTestDatabase,
   condominioExists,
   createPanelFixtures,
   expirePanelSessions,
@@ -85,10 +84,7 @@ const CENARIOS = {
 test.describe('encerramento de sessão do painel', () => {
   test.beforeAll(createPanelFixtures);
 
-  test.afterAll(async () => {
-    await removePanelFixtures();
-    await closeTestDatabase();
-  });
+  test.afterAll(removePanelFixtures);
 
   test('administrador sai, perde o acesso e não reabre o painel', async ({ page }) => {
     await signIn(page);
@@ -171,6 +167,7 @@ test.describe('encerramento de sessão do painel', () => {
 
   test('sessão administrativa expirada conclui a saída', async ({ page }) => {
     await signIn(page);
+    await page.waitForLoadState('networkidle');
     await expirePanelSessions(ADMIN.email);
     await sair(page);
     await page.waitForURL(/\/admin\/login$/);
@@ -178,6 +175,7 @@ test.describe('encerramento de sessão do painel', () => {
 
   test('demonstração já removida conclui o encerramento', async ({ page }) => {
     const slug = await openDemo(page);
+    await page.waitForLoadState('networkidle');
     await removeDemo(slug);
     await encerrarDemo(page);
     await page.waitForURL((url) => url.pathname === '/');

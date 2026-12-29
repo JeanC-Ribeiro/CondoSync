@@ -1,6 +1,6 @@
 import '../setup-env.js';
 import { config } from '../../src/config/env.js';
-import { closePool, pool, withTransaction } from '../../src/config/database.js';
+import { pool, withTransaction } from '../../src/config/database.js';
 import { assertTestDatabase } from '../../src/db/safety.js';
 import { hashPassword } from '../../src/services/passwordService.js';
 
@@ -182,8 +182,4 @@ export async function removeDemo(slug) {
 export async function setPortalPublished(slug, published) {
   if (!slug.startsWith(FIXTURE_PREFIX)) throw new Error('Somente condomínios criados pelos testes.');
   await pool.query('update condominios set portal_publicado = $2 where slug = $1', [slug, published]);
-}
-
-export function closeTestDatabase() {
-  return closePool();
 }
