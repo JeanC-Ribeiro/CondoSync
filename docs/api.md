@@ -9,6 +9,7 @@ Base: `/api/v1`. A especificação completa (OpenAPI 3.1, gerada a partir das de
 - Erro: `{ "error": { "code", "message", "details": [{ "campo", "mensagem" }] } }`.
 - Datas com horário em ISO 8601. Valores sem fuso (`2026-05-01T08:00`) são interpretados em `America/Sao_Paulo`; respostas em UTC.
 - Campos `id`, `condominio_id`, `ativo`, autoria e datas de controle nunca são aceitos no corpo: os esquemas são `strictObject` e campos desconhecidos geram `400`.
+- As respostas saem com `Cache-Control: no-store`, exceto a API pública de portais publicados (`public, max-age=60`) e os documentos `/health`, `/openapi.json` e `/demo`, que não definem cache.
 
 | Status | Significado |
 | --- | --- |
@@ -27,9 +28,11 @@ Base: `/api/v1`. A especificação completa (OpenAPI 3.1, gerada a partir das de
 1. `POST /auth/login` com `{ "email", "senha" }` define o cookie de sessão (HttpOnly, SameSite=Lax, Secure em produção) e devolve `csrfToken`.
 2. Requisições que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`) enviam `X-CSRF-Token: <csrfToken>`; quando o navegador envia `Origin` (ou `Referer`), ele precisa ser a própria origem do servidor, `PUBLIC_URL` ou um item de `ALLOWED_ORIGINS`. Clientes que não enviam `Origin` continuam sujeitos ao token CSRF.
 3. `GET /auth/me` devolve administrador, token CSRF, expiração e condomínios acessíveis.
-4. `POST /auth/logout` encerra a sessão; `POST /auth/senha` troca a senha e encerra as demais sessões.
+4. `POST /auth/logout` encerra a sessão e responde `204`; `POST /auth/senha` troca a senha e encerra as demais sessões.
 
-Exceções ao CSRF: `/auth/login` e `/demo/sessoes` (não há sessão anterior a proteger; a verificação de Origin continua valendo para elas).
+Um cliente só deve considerar a sessão encerrada ao receber `204` ou quando `GET /auth/me` responder `401` com o código `nao_autenticado`. Qualquer outra resposta, ou a falta dela, não confirma a saída.
+
+Exceções ao token CSRF administrativo: `/auth/login`, `/demo/sessoes` (início e encerramento), `/demo/portal` e o prefixo `/portal/`. A verificação de Origin continua valendo para todas. O encerramento em `DELETE /demo/portal` e as escritas de `/portal/`, exceto o login, exigem o token da sessão do portal.
 
 ## Recursos do condomínio
 
@@ -122,7 +125,7 @@ Os endpoints ficam em `/api/v1/portal/{slug}` e usam o cookie `condosync_portal_
 | Caminho | Ação |
 | --- | --- |
 | `POST /login` | Entra com e-mail e senha (rate limit por IP e por conta) |
-| `POST /logout` | Encerra a sessão |
+| `POST /logout` | Encerra a sessão (`204`) |
 | `GET /sessao` | Conta, perfis, condomínio e token CSRF (`data: null` sem sessão) |
 | `POST /senha` | Troca a própria senha (`senha_atual`, `nova_senha`) |
 | `GET /participacoes` | Histórico de participação, sem a opção escolhida |
@@ -139,9 +142,9 @@ A sessão do portal não autentica nenhuma rota administrativa.
 | `POST /demo/sessoes` | Cria sessão demonstrativa isolada (define o cookie) |
 | `GET /demo/status` | Expiração e uso das cotas |
 | `POST /demo/restaurar` | Recria os dados iniciais da sessão |
-| `DELETE /demo/sessoes` | Encerra e apaga os dados da sessão |
+| `DELETE /demo/sessoes` | Encerra e apaga os dados da sessão (`204`) |
 | `POST /demo/portal` | `{ slug, perfil }`: entra no portal da cópia demonstrativa como morador ou colaborador fictício |
-| `DELETE /demo/portal` | Encerra a demonstração do portal |
+| `DELETE /demo/portal` | Encerra a demonstração do portal (`204`) |
 
 ## Saúde
 

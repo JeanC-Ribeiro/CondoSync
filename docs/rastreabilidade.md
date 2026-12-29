@@ -59,7 +59,7 @@ Relação entre cada requisito ([requisitos.md](requisitos.md)), onde ele está 
 | --- | --- | --- |
 | RF-01 Multicondomínios | `condominios.tipo`; `state.supportsResidential/Business` no painel | I `tenancy.test.js`; E |
 | RF-02 Perfis | `administradores.papel`, `requirePlatformAdmin`, `requireCondominioAccess` | I `tenancy.test.js` |
-| RF-03 Autenticação | `authService`, `sessionService`, `middlewares/auth.js` | I `auth.test.js`; E `admin.spec.js` |
+| RF-03 Autenticação | `authService`, `sessionService`, `middlewares/auth.js`, `endSession` em `public/admin/js/api.js` | I `auth.test.js`, `session-pages.test.js`; E `admin.spec.js`, `admin-logout.spec.js` |
 | RF-04 Integração nativa | Chaves compostas e consultas de histórico/resumo | I `tenancy.test.js` |
 | RF-05 Empresarial | Empresas, salas, colaboradores, visitas empresariais | I `crud.test.js`; E (captura de empresas) |
 | RF-06 Prestadores | `prestadores`, `servico_prestadores`, `/prestadores/:id/atendimentos` | I `crud.test.js` |
@@ -71,18 +71,18 @@ Relação entre cada requisito ([requisitos.md](requisitos.md)), onde ele está 
 | RF-12 Relatórios | `REPORTS` (nove) | I `system.test.js` |
 | RF-13 Uploads | `uploadService`, `arquivoRoutes`, `mediaRoutes` | I `uploads-public.test.js`, `tenancy.test.js`, `demo.test.js` |
 | RF-14 Portal público | `publicService`, `pageRoutes`, `public/blog` | I `uploads-public.test.js`; E `portal.spec.js` |
-| RF-15 Demonstração | `demoService`, `demoRoutes`, `demoQuotaService` | I `demo.test.js`; E `admin.spec.js` |
+| RF-15 Demonstração | `demoService`, `demoRoutes`, `demoQuotaService` | I `demo.test.js`; E `admin.spec.js`, `admin-logout.spec.js` |
 | RF-16 Auditoria | `auditService`, `/auditoria` | I `crud.test.js` |
 | RF-17 OpenAPI | `src/docs/openapi.js`, `/api/docs` | I `system.test.js` |
 | RF-18 Endpoints de referência | `systemRoutes.js` | I `system.test.js` |
 | RF-19 Acesso ao portal | `portalAccountService`, `tenantRoutes` (`/:id/portal`), `sections.portalAccessSection`, migration 005 | I `portal.test.js`; E `portal-area.spec.js` |
-| RF-20 Conta no portal | `portalAuthService`, `portalSessionService`, `middlewares/portalAuth.js`, `public/blog/js/account.js` | I `portal.test.js`; E `portal-area.spec.js` |
+| RF-20 Conta no portal | `portalAuthService`, `portalSessionService`, `middlewares/portalAuth.js`, `public/blog/js/account.js`, `public/blog/js/session.js` | I `portal.test.js`, `portal-logout.test.js`; E `portal-area.spec.js`, `portal-logout.spec.js` |
 | RF-21 Votação pelo portal | `portalVoteService.castPortalVote`, índice `enquete_votos_eleitor_chave_unico`, gatilhos `definir_eleitor_chave`/`proteger_voto_portal` | I `portal.test.js` (concorrência, duplicidade, período, público, outro condomínio, CPF recriado), `operations.test.js` |
 | RF-22 Sigilo | `operacaoService.listVotes`, `participationHistory`, API pública agregada, relatório PDF | I `portal.test.js`; E `portal-area.spec.js` ("Voto secreto") |
-| RF-23 Demonstração do portal | `demoService.startPortalDemo/endPortalDemo`, `POST/DELETE /demo/portal` | I `demo.test.js`; E `portal-area.spec.js` |
+| RF-23 Demonstração do portal | `demoService.startPortalDemo/endPortalDemo`, `POST/DELETE /demo/portal` | I `demo.test.js`, `portal-logout.test.js`; E `portal-area.spec.js`, `portal-logout.spec.js` |
 | RF-24 Ajustes de apresentação | `state.unitTerms`, collation `ordenacao_natural` (migration 006), `authorCell`, grade de KPIs 2/5/10 | E `responsive.spec.js`, capturas |
 | RNF-01 Isolamento | Middleware de tenant, FKs compostas | I `tenancy.test.js`, `demo.test.js`; `npm run db:verify` |
-| RNF-02 Proteções | `middlewares/*`, `passwordService`, `uploadService` | I `auth.test.js`, `system.test.js`, `uploads-public.test.js`; U `password.test.js`, `validators.test.js` |
+| RNF-02 Proteções | `middlewares/*`, `passwordService`, `uploadService`; política de cache em `src/app.js` e `pageRoutes` | I `auth.test.js`, `system.test.js`, `uploads-public.test.js`, `session-pages.test.js`, `api-cache.test.js`; E `restored-pages.spec.js`; U `password.test.js`, `validators.test.js` |
 | RNF-04 Responsividade e tema | `public/assets/css/*`, `theme.js` | E (projeto mobile, sem overflow; tema persistido) |
 | RNF-06 Sem comentários | `scripts/check-comments.js` | `npm run check:comments` (CI) |
 | RNF-07 Testes | `tests/` | `npm test`, `npm run test:e2e` |

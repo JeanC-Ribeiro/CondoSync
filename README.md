@@ -42,6 +42,8 @@ Este repositório é essa **reconstrução independente e modernizada**. A stack
 - **Três perfis de condomínio**: residencial, empresarial e misto. Menus, indicadores e formulários se adaptam ao perfil (residências ou salas comerciais, moradores ou colaboradores de empresas).
 - **Segurança**:
   - sessões no PostgreSQL com token aleatório, das quais só o hash é armazenado;
+  - saída confirmada pelo servidor: em caso de falha, a interface avisa que a sessão pode continuar ativa, em vez de dar a saída como certa;
+  - `no-store` por padrão nas respostas da API e páginas privadas revalidadas quando o navegador as restaura;
   - CSRF por token sincronizado, com verificação de Origin;
   - CSP estrita, sem scripts inline, e rate limiting;
   - senhas com scrypt;
@@ -201,13 +203,15 @@ Cada visitante enxerga apenas a própria cópia. A sessão demonstrativa não te
 
 Tratei os testes como parte do produto: eles cobrem do isolamento entre condomínios à acessibilidade da interface.
 
-| Suíte | Conteúdo | Resultado na última execução |
+| Suíte | Conteúdo | Resultado local (29/12/2026) |
 | --- | --- | --- |
 | Unitários (`node:test`) | validações, datas, documentos, senhas, configuração | 35 aprovados |
-| Integração (supertest + PostgreSQL de teste) | autenticação, multicondomínio, CRUD de todos os recursos, votação, segurança, inicialização | 106 aprovados |
-| End-to-end (Playwright) | painel, portal, área do morador, responsividade e acessibilidade | 68 aprovados e 2 ignorados de propósito |
+| Integração (supertest + PostgreSQL de teste) | autenticação, multicondomínio, CRUD de todos os recursos, votação, segurança, logout, política de cache, inicialização | 136 aprovados |
+| End-to-end (Playwright) | painel, portal, área do morador, encerramento de sessão, páginas restauradas, responsividade e acessibilidade | 196 aprovados e 2 ignorados de propósito |
 
-São 209 testes aprovados na última CI. Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`. Detalhes em [docs/testes.md](docs/testes.md).
+São 367 testes aprovados na minha máquina, com Node.js 24, além das 47 verificações estruturais do banco. Esse resultado é do commit `2ad47c9`, que em 29/12/2026 ainda não tinha passado pela CI nem sido implantado na aplicação hospedada. A última CI anterior a ele, a [execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), aprovou 209 testes no commit `e73c82b`.
+
+Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`. Detalhes em [docs/testes.md](docs/testes.md).
 
 ## Infraestrutura e hospedagem
 
@@ -265,6 +269,8 @@ A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível 
 - O voto pelo portal é sigiloso em tudo o que a aplicação exibe, mas não é anônimo no banco: a linha do voto guarda a pessoa e a opção, o que é necessário para impedir duplicidade.
 - A aplicação não comprime respostas. Em produção, a compressão e o TLS ficam a cargo do proxy reverso.
 - Pessoas sem CPF cadastrado são identificadas pelo cadastro. Se a mesma pessoa for cadastrada de novo sem CPF, o sistema não consegue reconhecê-la como a mesma. Com CPF, recadastros e correções de documento são reconhecidos.
+- Ao sair em uma aba, outra aba já aberta continua mostrando os dados carregados até a próxima ação ou recarga; não há sincronização entre abas.
+- A proteção das páginas restauradas pelo navegador foi testada só no Chrome. Falta conferir no Firefox e no Safari.
 - O limite de tentativas de login é mantido em memória, por instância do servidor.
 - O armazenamento de arquivos usa disco local ou o próprio PostgreSQL; não há integração com armazenamento em nuvem.
 

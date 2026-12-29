@@ -33,7 +33,7 @@ tests/              unit, integration, e2e
 ```
 cliente ──► helmet (CSP, cabeçalhos) ──► cookie-parser ──► express.json (256 kB)
         ──► loadSession (cookie → hash HMAC → tabela sessoes)
-        ──► /api/v1: rate limit ──► verificação de Origin ──► CSRF (X-CSRF-Token)
+        ──► /api/v1: Cache-Control no-store por padrão ──► rate limit ──► verificação de Origin ──► CSRF (X-CSRF-Token)
         ──► /condominios/:condominioId/*: requireAuth ──► requireCondominioAccess
         ──► rota do recurso ──► serviço (zod strictObject, regras) ──► repositório (SQL parametrizado)
         ──► resposta { data, meta } ou erro { error: { code, message, details } }
@@ -61,17 +61,18 @@ Operações que não são CRUD ficam em serviços próprios: `operacaoService` (
 SPA sem framework em `public/admin/js`:
 
 - `router.js` usa a History API e intercepta links internos de `/admin`;
-- `app.js` monta navegação, seletor de condomínio, banner da demonstração, tema e sessão;
+- `app.js` monta navegação, seletor de condomínio, banner da demonstração, tema e sessão, e concentra o encerramento usado por **Sair** e **Encerrar**;
+- `api.js` faz as requisições e confirma no servidor o fim da sessão (`endSession`), distinguindo sessão encerrada, substituída e falha de comunicação;
 - `resources.js` configura as telas genéricas (colunas, filtros, campos de formulário, seções de detalhe) e `pages/resource.js` as renderiza — listagem com busca, filtros, ordenação, paginação e estado na URL; formulário em modal que envia apenas campos alterados; detalhes com seções relacionadas;
 - páginas específicas: dashboard, agenda, relatórios, auditoria, plataforma (condomínios e administradores), perfil;
 - `dom.js` cria elementos com `textContent` — dados do usuário nunca passam por `innerHTML`;
 - `charts.js` aplica as cores do tema ao Chart.js e redesenha ao trocar de tema.
 
-O servidor protege `/admin/*`: sem sessão, redireciona para `/admin/login?next=...`.
+O servidor protege `/admin/*`: sem sessão, redireciona para `/admin/login?next=...`. Quando o navegador restaura uma página do painel, ela permanece oculta até ser recarregada do servidor (ver [segurança](seguranca.md#cache-de-respostas-privadas)).
 
 ## Portal público
 
-`/blog/:slug` é servido por `pageRoutes.js`, que injeta no HTML, já escapados, título, descrição, imagem, URL canônica e `robots` do conteúdo solicitado (notícia, evento, enquete). Conteúdo inexistente ou não publicado retorna 404 no próprio servidor. Depois, `public/blog/js/portal.js` navega no cliente usando a API pública somente leitura (`/api/v1/publico`). O sitemap (`/sitemap.xml`) lista portais publicados, notícias e eventos públicos, excluindo condomínios demonstrativos.
+`/blog/:slug` é servido por `pageRoutes.js`, que injeta no HTML, já escapados, título, descrição, imagem, URL canônica e `robots` do conteúdo solicitado (notícia, evento, enquete). Conteúdo inexistente ou não publicado retorna 404 no próprio servidor. Depois, `public/blog/js/portal.js` navega no cliente usando a API pública somente leitura (`/api/v1/publico`); `session.js` mantém a sessão do portal e confirma o seu encerramento. O sitemap (`/sitemap.xml`) lista portais publicados, notícias e eventos públicos, excluindo condomínios demonstrativos.
 
 ## Ambiente demonstrativo
 

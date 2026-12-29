@@ -27,9 +27,26 @@ npm run screenshots # regenera docs/screenshots
 
 Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`). Para usar um navegador já instalado, defina `E2E_BROWSER_CHANNEL=chrome` ou `msedge`. Não é preciso preparar o banco manualmente.
 
-## Resultado da última CI
+## Resultados
 
-[Execução 52423187654](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52423187654), no commit `dbe842b`:
+Os resultados locais e os da CI são de versões diferentes do código e não devem ser somados nem confundidos.
+
+### Execução local de 29/12/2026
+
+Commit `2ad47c9`, no Windows 11, com Node.js 24.24.0, PostgreSQL 18 em instância descartável e Chrome:
+
+| Suíte | Aprovados | Ignorados |
+| --- | --- | --- |
+| Unitários | 35 | 0 |
+| Integração | 136 | 0 |
+| End-to-end | 196 | 2 |
+| **Total** | **367** | **2** |
+
+O `db:verify` aprovou 47 de 47 verificações, que não entram nesse total. O job `compose` e o `npm audit` não foram executados localmente. Em 29/12/2026, essa versão ainda não tinha sido enviada ao GitHub, validada pela CI nem implantada na aplicação hospedada.
+
+### Última CI anterior a essa versão
+
+[Execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), no commit `e73c82b`:
 
 | Suíte | Aprovados | Ignorados |
 | --- | --- | --- |
@@ -38,7 +55,7 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | End-to-end | 68 | 2 |
 | **Total** | **209** | **2** |
 
-Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fluxo administrativo do portal rodam no projeto desktop e são dispensados no mobile. A mesma execução aprovou as 47 verificações do `db:verify` e o job `compose`, cujas verificações não entram nesse total.
+Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fluxo administrativo do portal rodam no projeto desktop e são dispensados no mobile. A execução da CI também aprovou as 47 verificações do `db:verify` e o job `compose`, cujas verificações não entram no total.
 
 ## Suítes
 
@@ -53,7 +70,7 @@ Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fl
 | `config.test.js` | TLS do PostgreSQL (desligado, validação por padrão, recusa de desativar em produção), segredo de sessão e senhas de banco de exemplo recusados em produção (na aplicação e no `db:setup`, sem exibir o valor), configuração carregada sem as credenciais de migrations, padrões booleanos sem variáveis definidas |
 | `validators.test.js` | Textos, identificador ausente × inválido, contatos, CPF/CNPJ, data/hora, slug, `partialOf` e `strictObject` |
 
-### Integração (106 testes)
+### Integração (136 testes)
 
 | Arquivo | Cobertura |
 | --- | --- |
@@ -63,13 +80,16 @@ Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fl
 | `demo.test.js` (11) | Criação e isolamento entre visitantes, invisibilidade para a plataforma e o portal, bloqueios, cotas de registros e uploads, restauração, encerramento, limpeza de expirados; demonstração do portal como morador (voto só na cópia, isolamento entre visitantes, encerramento apaga a cópia) e como colaborador |
 | `portal.test.js` (15) | Habilitação de acesso (sem vínculo, sem e-mail, funcionário, outro condomínio, sem hash na resposta), login e logout, troca obrigatória de senha, CSRF, bloqueio de endpoints administrativos, conta desativada e pessoa inativa, voto válido e definitivo, duplicado (mesma sessão, nova sessão e voto administrativo), sigilo no painel e no histórico, gatilho de imutabilidade, 8 votos simultâneos da mesma pessoa (1 aceito), enquetes futura, encerrada, rascunho e inativa, público elegível, voto em outro condomínio, pessoa com vínculos de morador e colaborador, cadastro recriado com o mesmo CPF, CPF incluído ou corrigido depois do voto, opção de outra enquete (portal, painel e banco), anulação de voto administrativo seguida de novo voto, voto do portal não anulável, papel da aplicação sem permissão para alterar ou apagar votos do portal, auditoria e migrations |
 | `catalog.test.js` (6) | Sobre os dados fictícios completos dos três condomínios: todos os recursos CRUD com cada ordenação permitida (asc e desc), buscas com acento, aspas, `%` e `_`, paginação sem sobreposição, página além do fim, partição ativos/inativos, detalhe; ordenação por nome conferida com collation pt-BR; dashboard, todos os gráficos e todos os PDFs; indicadores do dashboard iguais aos totais das listagens e atualizados após cadastro, inativação e reativação |
+| `portal-logout.test.js` (15) | Encerramento da demonstração nos três portais, por perfil, sem afetar outro visitante; recusa sem CSRF ou com token incorreto; demonstração expirada; painel demonstrativo ativo ao mesmo tempo; conta não demonstrativa; token de sessão anterior que não encerra a atual; logout de sessão já expirada; independência entre painel e portal; portal não publicado que continua restrito |
+| `session-pages.test.js` (6) | `no-cache` nas páginas públicas; `no-store` no painel, nas seções privadas, em todo o portal enquanto há sessão e na pré-visualização; token de sessão substituída que não encerra a sessão administrativa atual; mesma conta preservada em outro navegador |
+| `api-cache.test.js` (9) | `no-store` em todas as consultas privadas da OpenAPI, com e sem autenticação, e nas respostas de escrita, login, logout, sessão, demonstração, limite de tentativas e pré-visualização; cache público de portais, imagens, sitemap e arquivos estáticos preservado |
 | `startup.test.js` (5) | Classificação de migrations pendentes, alteradas e desconhecidas; servidor em produção sobe com o banco atualizado e envia `max-age=0` para os arquivos do aplicativo (1 dia só para `/vendor`); recusa subir em produção com migration pendente ou alterada (adultera e restaura `schema_migrations` do banco de teste); em desenvolvimento sobe e registra o diagnóstico |
 | `security.test.js` (9) | SQL injection em busca, ordenação, filtros, ids e logins; campos não autorizados; escalonamento de privilégios; path traversal em mídia e estáticos; fixação de sessão; expiração ociosa, absoluta e por revogação no portal; CSRF e origem no portal; rate limit do login do portal; ausência de tokens, hashes e dados de terceiros |
 | `operations.test.js` (6) | Máquina de estados do chamado e histórico, cancelamento em cascata de agendamentos, saída de visita, votos administrativos (eleitor sem vínculo recusado, opção, duplicidade, anulação), enquete fechada ou inválida |
 | `uploads-public.test.js` (10) | Conversão para WebP, visibilidade pública/privada, conteúdo falso com extensão de imagem, SVG/GIF, finalidade, 413, imagem de outro condomínio; portal só com conteúdo publicado, sem dados pessoais, portais ocultos, SEO escapado, somente leitura |
 | `system.test.js` (9) | Health check, CSP e cabeçalhos, 404 JSON/HTML, arquivos sensíveis inacessíveis, OpenAPI (caminhos esperados, parâmetros declarados, sem `senha_hash`), séries de gráficos, PDFs válidos de todos os relatórios, dashboard por condomínio |
 
-### End-to-end (70 execuções: 68 aprovadas e 2 ignoradas de propósito — 29 cenários × 2 dispositivos, mais 11 de responsividade e 1 de capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
+### End-to-end (198 execuções: 196 aprovadas e 2 ignoradas de propósito — 93 cenários × 2 dispositivos, mais 11 de responsividade e 1 de capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
 
 | Arquivo | Cobertura |
 | --- | --- |
@@ -78,11 +98,16 @@ Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fl
 | `list-state.spec.js` | Estado das listagens e dos filtros: busca pendente e salvamento concluído depois da saída não alteram o endereço da página nova, com relógio controlado; na agenda (serviço e mês) e na auditoria, a resposta ou o erro do filtro anterior não substitui o resultado do filtro atual |
 | `portal.spec.js` | Landing e lista de portais, navegação no portal (notícia, eventos, enquetes, gráfico), 404 de portal e de conteúdo |
 | `portal-area.spec.js` | Página de entrada (`noindex`, sem cadastro público, validação e erro genérico), morador da demonstração votando uma única vez com confirmação e histórico sem a opção, colaborador em tela de tablet (820×1180) com o painel bloqueado, e o fluxo administração → senha temporária → troca obrigatória → voto → "Voto secreto" no painel (somente desktop); todos verificam a ausência de rolagem horizontal |
+| `portal-logout.spec.js` | **Sair** e **Encerrar demonstração** com o mesmo destino em cada portal e perfil; erro 500, falha de rede e resposta inesperada com aviso e nova tentativa; resposta perdida confirmada no servidor; nova sessão da mesma conta ou de outra em outra aba; cliques repetidos; demonstração expirada ou removida; conteúdo inexistente distinguido de demonstração encerrada; volta pelo navegador |
+| `admin-logout.spec.js` | Os mesmos casos de falha, sessão expirada, sessão substituída e cliques repetidos no painel, para administrador e demonstração; cancelamento da confirmação; sessão do portal preservada; saída quando o painel não conseguiu carregar a sessão |
+| `restored-pages.spec.js` | Com o cache de navegação (bfcache) habilitado: painel e portal restaurados após o logout permanecem ocultos e são revalidados, inclusive sem rede; com sessão válida, voltam a funcionar; a página pública de um visitante continua sendo restaurada imediatamente |
 | `accessibility.spec.js` | Em 8 páginas públicas e do portal e no painel (dashboard, listagem, formulário), nos temas claro e escuro conforme a preferência do sistema: campos com rótulo, controles com nome acessível, imagens com `alt`, ids únicos, `lang`, `h1`, contraste WCAG AA (logotipos isentos), link "Pular para o conteúdo", ordem de foco no login, modal fechando com Esc, nenhum erro de console e nenhum recurso com resposta ≥ 400 |
 | `responsive.spec.js` | Em 320×568, 360×780, 390×844, 768×1024, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080 e 2560×1440 percorre landing, login, portal (5 páginas) e as 24 páginas do painel (residencial e empresarial). Em cada página verifica: sem rolagem horizontal, nenhum elemento fora da tela (exceto em áreas roláveis próprias), títulos com no máximo 3 linhas (4 abaixo de 576 px) e gráficos com a largura do contêiner. Abaixo de 992 px, confere o menu em gaveta (≤ 86% da largura, fecha com Esc). Um segundo teste redimensiona a janela de 2560 a 320 px e de volta, em passos de 80 px e sem recarregar, verificando o deslocamento do conteúdo pelo menu, o fechamento da gaveta ao voltar ao desktop e o menu recolhível persistido |
 | `screenshots.spec.js` | Capturas para a documentação em desktop, tablet e smartphone, nos temas claro e escuro (somente projeto desktop) |
 
-`responseGate.js` é o auxiliar que retém e libera respostas nos cenários de resposta atrasada.
+`responseGate.js` é o auxiliar que retém e libera respostas nos cenários de resposta atrasada. `testDatabase.js` cria e remove os condomínios, contas e administradores próprios dos cenários de encerramento de sessão, sem depender dos dados de exemplo.
+
+O Playwright desativa o bfcache por padrão; `restored-pages.spec.js` o habilita ao iniciar o navegador. Esses cenários foram executados somente no Chrome: Firefox e Safari não foram testados.
 
 ### Docker Compose (job `compose` da CI)
 

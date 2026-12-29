@@ -36,6 +36,14 @@ Cada ação gera um registro de auditoria (`acao = 'acesso_portal'`). Inativar a
 - `GET /sessao` devolve `data: null` quando não há sessão, para evitar erros 401 no console de visitantes anônimos. Os demais endpoints protegidos respondem 401.
 - No primeiro acesso, a troca da senha temporária é obrigatória antes de votar. Trocar a senha encerra as outras sessões da conta.
 
+### Encerramento da sessão
+
+- **Sair** e, na demonstração, **Encerrar demonstração** executam a mesma operação. A conta comum volta à página de entrada; a demonstração leva à lista de portais públicos (`/blog`), porque a cópia temporária pode deixar de existir.
+- A saída só é confirmada pelo servidor. Em caso de falha, a sessão é consultada; sem confirmação, a página avisa que a conta pode continuar conectada e permite repetir.
+- Uma sessão iniciada em outra aba, da mesma conta ou de outra, é mantida e informada. Só um novo pedido a encerra.
+- Uma cópia expirada ou já removida mostra **Demonstração encerrada**, com acesso aos portais públicos, em vez de "Conteúdo não encontrado".
+- Depois da saída, uma página do portal restaurada pelo navegador permanece oculta e é recarregada do servidor. Os detalhes e limites estão em [seguranca.md](seguranca.md#cache-de-respostas-privadas).
+
 ## Votação
 
 `POST /api/v1/portal/{slug}/enquetes/{id}/votos` com `{ "opcao_id": n }`. A operação roda numa transação:
@@ -113,7 +121,7 @@ Casos não cobertos:
 
 ## Testes
 
-- `tests/integration/portal.test.js` (10 cenários):
+- `tests/integration/portal.test.js` (15 cenários), entre eles:
   - habilitação de acesso: sem vínculo, sem e-mail, funcionário e outro condomínio;
   - login e logout, troca obrigatória de senha e CSRF;
   - bloqueio de endpoints administrativos;
@@ -125,7 +133,9 @@ Casos não cobertos:
   - voto em outro condomínio;
   - múltiplos vínculos;
   - CPF recriado.
-- `tests/integration/demo.test.js` (2 novos cenários): isolamento da demonstração do portal e perfil de colaborador.
+- `tests/integration/demo.test.js` (2 cenários do portal): isolamento da demonstração do portal e perfil de colaborador.
+- `tests/integration/portal-logout.test.js` (15 cenários) e `tests/e2e/portal-logout.spec.js`: encerramento de contas comuns e demonstrativas, falhas, sessões expiradas e substituídas.
+- `tests/integration/session-pages.test.js`, `tests/integration/api-cache.test.js` e `tests/e2e/restored-pages.spec.js`: cabeçalhos e páginas restauradas.
 - `tests/e2e/portal-area.spec.js`:
   - login sem cadastro público;
   - voto único do morador da demonstração, com histórico;

@@ -42,6 +42,8 @@ This repository is that **independent, modernized reconstruction**. It uses a di
 - **Three condominium profiles**: residential, business and mixed. Menus, KPIs and forms adapt to the profile (apartments or office suites, residents or company staff).
 - **Security**:
   - PostgreSQL-backed sessions with random tokens, of which only the hash is stored;
+  - logout confirmed by the server: on failure, the interface warns that the session may still be active instead of assuming it ended;
+  - `no-store` by default on API responses, and private pages revalidated when the browser restores them;
   - synchronizer-token CSRF with Origin checks;
   - strict CSP without inline scripts, and rate limiting;
   - scrypt password hashing;
@@ -201,13 +203,15 @@ Each visitor only sees their own copy. Demo sessions have no platform privileges
 
 I treated tests as part of the product: they cover everything from isolation between condominiums to UI accessibility.
 
-| Suite | Scope | Last run |
+| Suite | Scope | Local result (2026-12-29) |
 | --- | --- | --- |
 | Unit (`node:test`) | validation, dates, tax IDs, passwords, configuration | 35 passed |
-| Integration (supertest + test PostgreSQL) | authentication, multi-tenancy, CRUD for every resource, voting, security, startup checks | 106 passed |
-| End-to-end (Playwright) | admin panel, portal, resident area, responsiveness and accessibility | 68 passed and 2 intentionally skipped |
+| Integration (supertest + test PostgreSQL) | authentication, multi-tenancy, CRUD for every resource, voting, security, logout, cache policy, startup checks | 136 passed |
+| End-to-end (Playwright) | admin panel, portal, resident area, session logout, restored pages, responsiveness and accessibility | 196 passed and 2 intentionally skipped |
 
-The last CI run passed 209 tests. Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`. Details in [docs/testes.md](docs/testes.md) (Portuguese).
+That is 367 tests passed on my machine, with Node.js 24, plus the 47 structural database checks. This result is for commit `2ad47c9`, which as of 2026-12-29 had not yet gone through CI or been deployed to the hosted application. The last CI run before it, [run 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), passed 209 tests on commit `e73c82b`.
+
+Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`. Details in [docs/testes.md](docs/testes.md) (Portuguese).
 
 ## Infrastructure and hosting
 
@@ -267,6 +271,8 @@ Detailed documentation is written in Portuguese.
 - Portal votes are secret in everything the application shows, but not anonymous in the database: the vote row stores both the person and the option, which is required to prevent duplicates.
 - The application does not compress responses. In production, compression and TLS are handled by the reverse proxy.
 - People registered without a CPF (Brazilian tax ID) are identified by their record. If the same person is registered again without a CPF, the system cannot tell it is the same person. With a CPF, re-registrations and document corrections are recognized.
+- After logging out in one tab, another tab that is already open keeps showing the data it had loaded until the next action or reload; there is no synchronization between tabs.
+- The protection of pages restored by the browser was tested only in Chrome. Firefox and Safari have yet to be checked.
 - Login rate limiting is kept in memory, per server instance.
 - File storage uses local disk or PostgreSQL itself; there is no cloud storage integration.
 

@@ -11,6 +11,16 @@ Controles implementados, onde estão e como são verificados. Este documento des
 - Logout, troca de senha (encerra as demais sessões) e inativação de administrador (encerra todas) removem sessões.
 - `SESSION_SECRET` precisa ter ao menos 32 caracteres e o valor de exemplo é recusado em produção.
 
+### Encerramento de sessão
+
+O painel e os portais seguem as mesmas regras:
+
+- A interface só conclui a saída quando o servidor responde `204` ou informa que não existe mais sessão.
+- Em erro 500, falha de rede ou resposta inesperada, a sessão é consultada no servidor. Se ela já terminou, a saída é concluída; se não for possível confirmar, a interface avisa que a conta pode continuar conectada e permite repetir.
+- Se outra aba tiver iniciado uma nova sessão, da mesma conta ou de outra, ela é mantida. A comparação usa o token CSRF, que é único por sessão, e só um novo pedido encerra a sessão atual.
+- Enquanto o encerramento está em andamento, os botões ficam desabilitados e novos cliques não geram outra requisição.
+- Cookies e armazenamento do navegador não são apagados indiscriminadamente, porque as sessões do painel e do portal são independentes.
+
 ### Portal de moradores e colaboradores
 
 - As contas (`portal_contas`) são criadas apenas pela administração, a partir de pessoas com vínculo ativo; não há cadastro público. A senha temporária usa `crypto.randomInt`, é exibida uma única vez e precisa ser trocada no primeiro acesso.
@@ -21,7 +31,7 @@ Controles implementados, onde estão e como são verificados. Este documento des
 
 ## CSRF e origem
 
-- Token sincronizado por sessão, enviado em `X-CSRF-Token` e comparado em tempo constante em todo método que altera estado.
+- Token sincronizado por sessão, enviado em `X-CSRF-Token` e comparado em tempo constante nos métodos que alteram estado. As exceções são os logins, o início das demonstrações e o encerramento da demonstração do painel (`DELETE /demo/sessoes`), protegidos pela verificação de origem e por `SameSite=Lax`.
 - Verificação de `Origin`/`Referer`: quando presentes, devem ser a própria origem, `PUBLIC_URL` ou `ALLOWED_ORIGINS`.
 - `SameSite=Lax` como camada adicional.
 
@@ -56,6 +66,23 @@ Controles implementados, onde estão e como são verificados. Este documento des
 - Bibliotecas de frontend servidas localmente (sem CDN).
 - O DOM é construído com `textContent`; dados do usuário nunca são inseridos com `innerHTML`. Metadados do portal são escapados no servidor (testado com nome contendo `<script>`).
 - Redirecionamento pós-login só aceita caminhos internos de `/admin`.
+
+## Cache de respostas privadas
+
+| Resposta | `Cache-Control` |
+| --- | --- |
+| API (`/api/v1`), por padrão, inclusive erros e respostas de escrita | `no-store` |
+| Relatórios em PDF, imagens privadas ou de demonstração e pré-visualização de portal na API pública | `private, no-store` |
+| Painel, login do painel, seções privadas do portal, pré-visualização e qualquer página do portal com sessão ativa | `no-store` |
+| Demais páginas HTML | `no-cache` |
+| API pública de portais publicados | `public, max-age=60` |
+| Imagens públicas | `public, max-age=86400` |
+| `/sitemap.xml` | `public, max-age=3600` |
+| `/api/v1/health`, `/api/v1/openapi.json` e `/api/v1/demo` | Não definido (documentos públicos) |
+
+A regra padrão fica em `src/app.js`: uma rota nova da API é privada até que defina outra política.
+
+O `no-store` não garante, sozinho, que o navegador deixe de restaurar uma página pelo cache de navegação (bfcache). Por isso, o painel e os portais com sessão ou em pré-visualização ocultam o documento ao sair da página (`pagehide`) e o recarregam quando ele é restaurado (`pageshow`). Sem rede, a recarga falha e o conteúdo anterior não é exibido. Páginas públicas de visitantes sem sessão continuam sendo restauradas normalmente.
 
 ## Limites de requisição
 
@@ -94,6 +121,11 @@ Controles implementados, onde estão e como são verificados. Este documento des
 
 - Não há autenticação multifator nem recuperação de senha por e-mail (não há serviço de e-mail integrado).
 - Rate limiting em memória do processo: com várias instâncias, cada uma conta separadamente.
+- Não há sincronização entre abas: depois do logout, outra aba já aberta e visível mantém os dados carregados até a próxima ação ou recarga. As requisições dela são recusadas pelo servidor.
+- A proteção de páginas restauradas depende de JavaScript e dos eventos do navegador, e foi testada somente no Chrome. Ela não alcança capturas de tela, arquivos baixados nem um dispositivo comprometido.
+- Uma imagem marcada como pública é entregue a quem tiver o endereço dela, mesmo antes da publicação do portal, e pode permanecer em cache por até um dia. Imagens de demonstração e fotos de pessoas não seguem essa regra.
+- Requisições recusadas antes de chegar à API, como as de JSON malformado, não recebem `no-store`; a resposta contém apenas a mensagem de erro.
 - Antivírus e varredura de conteúdo de imagens não estão integrados; a mitigação é o reprocessamento completo para WebP.
+- Melhoria futura: exigir o token CSRF também em `DELETE /demo/sessoes`. Hoje a rota depende da verificação de origem e de `SameSite=Lax`, e só encerra a demonstração do próprio visitante.
 - Não foi realizada auditoria de segurança independente. A auditoria técnica interna (testes controlados, somente contra o CondoSync) está em [auditoria-tecnica.md](auditoria-tecnica.md).
 - O voto é sigiloso nas saídas da aplicação, mas não anônimo no banco (ver [portal-moradores.md](portal-moradores.md#sigilo)).
