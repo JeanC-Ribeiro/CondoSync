@@ -7,6 +7,11 @@ import { hashPassword } from '../../src/services/passwordService.js';
 assertTestDatabase(config.database.url);
 
 export const PORTAL_PASSWORD = 'PortalRegressao2026';
+export const PANEL_PASSWORD = 'PainelRegressao2026';
+export const PANEL_ADMINS = [
+  { nome: 'Administração E2E Um', email: 'e2e-painel-1@example.com' },
+  { nome: 'Administração E2E Dois', email: 'e2e-painel-2@example.com' },
+];
 const FIXTURE_PREFIX = 'e2e-saida-';
 const FIXTURES = [
   { tipo: 'residencial', perfis: ['morador'] },
@@ -108,6 +113,45 @@ export async function removePortalFixtures() {
 
 export function accountOf(slug, perfil, position = 0) {
   return accounts.get(`${slug}|${perfil}|${position}`);
+}
+
+async function deletePanelAdmins(client) {
+  await client.query('delete from administradores where email = any($1::text[])', [
+    PANEL_ADMINS.map(({ email }) => email),
+  ]);
+}
+
+export async function createPanelFixtures() {
+  await createPortalFixtures();
+  const senhaHash = await hashPassword(PANEL_PASSWORD);
+  await withTransaction(async (client) => {
+    await deletePanelAdmins(client);
+    for (const { nome, email } of PANEL_ADMINS) {
+      const adminId = await insertReturningId(
+        client,
+        "insert into administradores (nome, email, senha_hash, papel) values ($1, $2, $3, 'condominio')",
+        [nome, email, senhaHash]
+      );
+      await client.query(
+        `insert into admin_condominios (admin_id, condominio_id)
+         select $1, id from condominios where slug = $2`,
+        [adminId, `${FIXTURE_PREFIX}misto`]
+      );
+    }
+  });
+}
+
+export async function removePanelFixtures() {
+  await deletePanelAdmins(pool);
+  await removePortalFixtures();
+}
+
+export async function expirePanelSessions(email) {
+  await pool.query(
+    `update sessoes set expira_em = now() - interval '1 minute'
+      where admin_id = (select id from administradores where email = $1)`,
+    [email]
+  );
 }
 
 export async function condominioExists(slug) {

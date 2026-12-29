@@ -22,6 +22,7 @@ let portalInfo = null;
 let currentChart = null;
 let routeSeq = 0;
 let demoEnded = false;
+let hadSession = false;
 
 function viewFor(seq) {
   return (...nodes) => {
@@ -1029,12 +1030,23 @@ document.addEventListener('click', (event) => {
   navigate(anchor.getAttribute('href').slice(base.length));
 });
 
-session.onChange(() => {
+function showsPrivateContent() {
+  return hadSession || Boolean(portalInfo?.preview);
+}
+
+session.onChange((current) => {
+  hadSession ||= Boolean(current);
   if (demoEnded) return;
   renderUserArea(ctx);
   renderDemoBanner(ctx);
 });
 window.addEventListener('popstate', route);
+window.addEventListener('pagehide', () => {
+  if (showsPrivateContent()) document.documentElement.hidden = true;
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && showsPrivateContent()) window.location.reload();
+});
 
 document.getElementById('portal-theme').addEventListener('click', () => {
   const current = document.documentElement.getAttribute('data-bs-theme');

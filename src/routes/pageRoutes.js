@@ -34,7 +34,10 @@ function truncate(text, max) {
 }
 
 function sendHtml(res, html, status = 200) {
-  res.status(status).type('html').set('Cache-Control', 'no-cache').send(html);
+  if (!res.get('Cache-Control')) {
+    res.set('Cache-Control', 'no-cache');
+  }
+  res.status(status).type('html').send(html);
 }
 
 function sendNotFoundPage(res) {
@@ -131,7 +134,7 @@ async function handlePortal(req, res) {
     if (portal.preview || privateSection) {
       res.set('X-Robots-Tag', 'noindex, nofollow');
     }
-    if (privateSection || req.portalAuth) {
+    if (portal.preview || privateSection || req.portalAuth) {
       res.set('Cache-Control', 'no-store');
     }
     sendHtml(res, renderPortal(meta, portal, req.originalUrl.split('?')[0], privateSection));

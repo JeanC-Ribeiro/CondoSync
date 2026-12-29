@@ -1,4 +1,4 @@
-import { api, setCsrfToken } from './api.js';
+import { api, endSession, SessionReplacedError, setCsrfToken } from './api.js';
 import { destroyCharts } from './charts.js';
 import { el, emptyState, icon, initials, setChildren } from './dom.js';
 import { clearRefCache } from './forms.js';
@@ -204,9 +204,73 @@ function renderUser() {
     : label('papel', admin.papel);
 }
 
+let endingSession = false;
+
+function setEndingSession(ending) {
+  endingSession = ending;
+  document.querySelectorAll('#logout-button, [data-end-session]').forEach((button) => {
+    button.disabled = ending;
+  });
+}
+
+function adoptSession(session, previous) {
+  applySession(session);
+  if (session.admin.email !== previous.admin.email) navigate('/admin', { replace: true });
+  toast(
+    `Há outra sessão ativa neste navegador (${session.admin.nome}), e ela foi mantida. Para encerrá-la, saia novamente.`,
+    'warning'
+  );
+}
+
+async function endCurrentSession() {
+  if (endingSession) return;
+  setEndingSession(true);
+  let { session } = state;
+  try {
+    if (!session) {
+      await refreshSession();
+      session = state.session;
+    }
+    if (
+      session.admin.demo &&
+      !(await confirmDialog({
+        title: 'Encerrar demonstração',
+        message: 'Encerrar a demonstração e apagar a cópia de dados desta sessão?',
+        confirmText: 'Encerrar',
+      }))
+    ) {
+      setEndingSession(false);
+      return;
+    }
+    await endSession(session);
+  } catch (error) {
+    setEndingSession(false);
+    if (error instanceof SessionReplacedError) {
+      adoptSession(error.session, session);
+      return;
+    }
+    toast(
+      'Não foi possível confirmar o encerramento da sessão. Sua conta pode continuar conectada neste navegador. Verifique a conexão e tente sair novamente.',
+      'danger'
+    );
+    return;
+  }
+  window.location.replace(session.admin.demo ? '/' : '/admin/login');
+}
+
+function protectRestoredPage() {
+  window.addEventListener('pagehide', () => {
+    document.documentElement.hidden = true;
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) window.location.reload();
+  });
+}
+
 let demoTimer = null;
 function renderDemoBanner() {
   const banner = document.getElementById('demo-banner');
+  clearInterval(demoTimer);
   if (!isDemo()) {
     banner.classList.add('d-none');
     return;
@@ -222,7 +286,6 @@ function renderDemoBanner() {
     }
   };
   updateRemaining();
-  clearInterval(demoTimer);
   demoTimer = setInterval(updateRemaining, 30000);
   setChildren(
     banner,
@@ -273,21 +336,8 @@ function renderDemoBanner() {
       {
         type: 'button',
         class: 'btn btn-outline-dark btn-sm',
-        onclick: async () => {
-          if (
-            !(await confirmDialog({
-              title: 'Encerrar demonstração',
-              message: 'Encerrar a demonstração e apagar a cópia de dados desta sessão?',
-              confirmText: 'Encerrar',
-            }))
-          )
-            return;
-          try {
-            await api.delete('/demo/sessoes');
-          } finally {
-            window.location.assign('/');
-          }
-        },
+        'data-end-session': '',
+        onclick: endCurrentSession,
       },
       'Encerrar'
     )
@@ -295,12 +345,11 @@ function renderDemoBanner() {
   banner.classList.remove('d-none');
 }
 
-async function refreshSession() {
-  const response = await api.get('/auth/me');
-  state.session = response.data;
-  setCsrfToken(response.data.csrfToken);
+function applySession(session) {
+  state.session = session;
+  setCsrfToken(session.csrfToken);
   const previous = state.condominio?.id;
-  setCondominios(response.data.condominios);
+  setCondominios(session.condominios);
   if (previous && state.condominios.some((item) => item.id === previous)) {
     state.condominio = state.condominios.find((item) => item.id === previous);
   }
@@ -308,6 +357,11 @@ async function refreshSession() {
   renderCondoSelect();
   renderUser();
   renderDemoBanner();
+}
+
+async function refreshSession() {
+  const response = await api.get('/auth/me');
+  applySession(response.data);
 }
 
 function renderNoCondominio() {
@@ -397,17 +451,7 @@ function setupChrome() {
     renderCondoSelect();
     navigate(window.location.pathname, { replace: true });
   });
-  document.getElementById('logout-button').addEventListener('click', async () => {
-    try {
-      if (isDemo()) {
-        await api.delete('/demo/sessoes');
-      } else {
-        await api.post('/auth/logout');
-      }
-    } finally {
-      window.location.assign('/admin/login');
-    }
-  });
+  document.getElementById('logout-button').addEventListener('click', endCurrentSession);
   const themeIcon = document.getElementById('theme-icon');
   const syncThemeIcon = () => {
     const preference = window.CondoSyncTheme.preference();
@@ -426,6 +470,7 @@ function setupChrome() {
 }
 
 async function init() {
+  protectRestoredPage();
   setupChrome();
   try {
     await refreshSession();

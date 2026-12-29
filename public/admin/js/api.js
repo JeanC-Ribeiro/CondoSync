@@ -7,6 +7,13 @@ export class ApiError extends Error {
   }
 }
 
+export class SessionReplacedError extends Error {
+  constructor(session) {
+    super('Outra sessão está ativa neste navegador.');
+    this.session = session;
+  }
+}
+
 let csrfToken = null;
 let unauthorizedHandler = () => {
   window.location.assign(
@@ -40,7 +47,11 @@ async function parseBody(response) {
   return type.includes('application/json') ? response.json() : null;
 }
 
-export async function request(method, path, { params, body, form, signal } = {}) {
+export async function request(
+  method,
+  path,
+  { params, body, form, signal, cache, expectNoContent = false, redirectUnauthorized = true } = {}
+) {
   const headers = { Accept: 'application/json' };
   if (method !== 'GET' && csrfToken) {
     headers['X-CSRF-Token'] = csrfToken;
@@ -58,16 +69,39 @@ export async function request(method, path, { params, body, form, signal } = {})
     body: payload,
     credentials: 'same-origin',
     signal,
+    cache,
   });
   const data = await parseBody(response);
-  if (response.status === 401 && !path.startsWith('/auth/login')) {
+  if (response.status === 401 && redirectUnauthorized && !path.startsWith('/auth/login')) {
     unauthorizedHandler();
     throw new ApiError(401, data);
   }
-  if (!response.ok) {
+  if (!response.ok || (expectNoContent && response.status !== 204)) {
     throw new ApiError(response.status, data);
   }
   return data;
+}
+
+async function activeSession() {
+  try {
+    const response = await request('GET', '/auth/me', { cache: 'no-store', redirectUnauthorized: false });
+    return response.data;
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'nao_autenticado') return null;
+    throw error;
+  }
+}
+
+export async function endSession(session) {
+  const [method, path] = session.admin.demo ? ['DELETE', '/demo/sessoes'] : ['POST', '/auth/logout'];
+  try {
+    await request(method, path, { expectNoContent: true, redirectUnauthorized: false });
+  } catch (error) {
+    const active = await activeSession();
+    if (active === null) return;
+    if (active?.csrfToken && active.csrfToken !== session.csrfToken) throw new SessionReplacedError(active);
+    throw error;
+  }
 }
 
 export const api = {

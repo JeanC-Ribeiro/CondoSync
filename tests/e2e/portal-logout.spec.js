@@ -368,7 +368,9 @@ test.describe('encerramento de sessão do portal', () => {
     await expectPublicPortals(page);
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`${demoSlug}$`));
-    await expectDemoEnded(page);
+    await expect(page.locator('h1')).toHaveText('Página não encontrada');
+    await page.getByRole('link', { name: 'Portais públicos' }).click();
+    await expectPublicPortals(page);
   });
 
   test('painel demonstrativo simultâneo continua ativo e com a cópia preservada', async ({ page }) => {
