@@ -1,6 +1,34 @@
 # Deploy e configuração
 
-> Nenhuma publicação externa foi realizada. Este guia descreve como executar o CondoSync localmente, em containers ou em um servidor próprio.
+O CondoSync está hospedado em https://condosync.jeancr.dev/. A seção [Ambiente de produção atual](#ambiente-de-produção-atual) descreve essa instalação. As demais são um guia genérico para executar o projeto localmente, em containers ou em outro servidor: os comandos, domínios e valores delas são exemplos, não a configuração do servidor em uso.
+
+## Ambiente de produção atual
+
+| Aspecto | Implementação |
+| --- | --- |
+| Servidor | VPS Hostinger com Ubuntu 24.04 LTS |
+| Aplicação e banco | Node.js e PostgreSQL em contêineres, com Docker Compose |
+| Proxy reverso | Caddy instalado diretamente na VPS, como serviço do systemd |
+| HTTPS | Certificados emitidos e renovados automaticamente pelo Caddy |
+| Acesso administrativo | SSH com autenticação por chave |
+| Rede | Firewall no servidor; aplicação e banco não ficam expostos diretamente à internet |
+| Backup | Rotina diária automatizada, com retenção diária e semanal |
+| Cópia externa dos backups | Criptografada, feita manualmente |
+| Recuperação | Restauração do banco testada, com 47 de 47 verificações do `db:verify` aprovadas |
+| Disponibilidade da aplicação | Monitoramento externo pelo Better Stack a cada três minutos, com envio de notificações por e-mail testado |
+
+```
+internet ──HTTPS──► Caddy (serviço do systemd na VPS)
+                      │
+                      ▼
+                    Docker Compose
+                      app (Node.js) ──► db (PostgreSQL, sem porta publicada)
+```
+
+- O serviço `proxy` do `docker-compose.yml` **não é usado** nesse ambiente. Ele é uma alternativa para quem prefere executar também o Caddy em contêiner; os dois não devem ser ativados juntos, porque disputariam as portas 80 e 443.
+- O `docker/Caddyfile` do repositório atende a esse perfil opcional e não representa a configuração do Caddy instalado na VPS.
+- O deploy é uma etapa separada da CI: o workflow valida o código e não publica no servidor.
+- Endereço IP, credenciais e configurações internas do servidor não são documentados neste repositório.
 
 ## Variáveis de ambiente
 
@@ -78,7 +106,7 @@ Serviços:
 3. `app` — imagem de produção (`NODE_ENV=production`, usuário não root, `HEALTHCHECK` em `/healthz`) com volume `uploads`, publicada somente em `127.0.0.1:3001` (inacessível de outras máquinas sem o proxy). `stop_grace_period: 15s` dá tempo ao encerramento controlado.
 4. `proxy` (perfil opcional) — Caddy 2 com certificado automático (Let's Encrypt), HTTP/3, compressão zstd/gzip, HSTS, limite de 20 MB no corpo das requisições e redirecionamento de `www`. Configuração em `docker/Caddyfile`; certificados no volume `caddy-data`.
 
-Para publicar com HTTPS, defina `CONDOSYNC_DOMAIN`, `ACME_EMAIL` e `PUBLIC_URL=https://<domínio>` em `docker/compose.env`, aponte o DNS do domínio para o servidor e suba com o perfil:
+O perfil `proxy` é uma alternativa ao Caddy instalado no servidor, que é a opção adotada em produção. Para publicar com HTTPS por meio dele, defina `CONDOSYNC_DOMAIN`, `ACME_EMAIL` e `PUBLIC_URL=https://<domínio>` em `docker/compose.env`, aponte o DNS do domínio para o servidor e suba com o perfil:
 
 ```bash
 docker compose --env-file docker/compose.env --profile proxy up -d --build
@@ -105,7 +133,9 @@ Com `NODE_ENV=production` os cookies de sessão são `Secure`: navegadores aceit
 
 O Compose conecta a aplicação ao PostgreSQL pela rede interna dos containers, sem TLS (`DATABASE_SSL` desligado). Para um banco gerenciado externo, use `DATABASE_SSL=true` e, se necessário, `DATABASE_SSL_CA_FILE`.
 
-## Produção (servidor próprio)
+## Exemplo genérico: servidor próprio sem Docker
+
+Requisitos para instalar a aplicação diretamente em um servidor. A instalação em uso executa a aplicação e o banco com Docker Compose, conforme [Ambiente de produção atual](#ambiente-de-produção-atual).
 
 1. Node.js 24 LTS e PostgreSQL 15+; `npm ci --omit=dev`.
 2. `NODE_ENV=production`, `SESSION_SECRET` aleatório (por exemplo `openssl rand -base64 48`), `PUBLIC_URL`/`ADMIN_URL`/`ALLOWED_ORIGINS` com o domínio HTTPS. Forneça `MIGRATION_DATABASE_URL` e `PG_ADMIN_URL` apenas aos comandos que as usam, não ao processo do servidor.
@@ -120,10 +150,12 @@ O Compose conecta a aplicação ao PostgreSQL pela rede interna dos containers, 
 ## Inicialização e encerramento
 
 - O servidor **não aplica migrations**. Antes de abrir a porta, ele compara `schema_migrations` com os arquivos de `db/migrations`, só com leitura e pelo papel da aplicação. Em produção, migration pendente, alterada depois de aplicada ou presente só no banco impede a inicialização: o processo registra `migrations_inconsistentes` com os nomes e termina com código 1. Em desenvolvimento e teste, o mesmo diagnóstico aparece como aviso e o servidor sobe. Fluxo de atualização: backup → `npm run db:migrate` (papel migrator) → reiniciar a aplicação.
-- `/healthz` e `/api/v1/health` respondem 200 com o banco acessível e 503 sem ele; o `HEALTHCHECK` do Dockerfile e o Caddy usam `/healthz`.
+- `/healthz` e `/api/v1/health` respondem 200 com o banco acessível e 503 sem ele; o `HEALTHCHECK` do Dockerfile e o `docker/Caddyfile` usam `/healthz`.
 - Em `SIGTERM` ou `SIGINT`, o servidor para de aceitar conexões, fecha as conexões ociosas, aguarda as requisições em andamento, encerra o pool do PostgreSQL e sai; se algo travar, sai com código 1 depois de 10 segundos.
 
-## Arquitetura de publicação e domínios
+## Exemplo genérico: Compose com o perfil `proxy` e domínios
+
+Neste exemplo, o Caddy também roda em contêiner e alcança a aplicação pela rede interna do Compose.
 
 ```
 internet ──443──► proxy (Caddy: TLS, compressão, HSTS)
@@ -140,7 +172,7 @@ internet ──443──► proxy (Caddy: TLS, compressão, HSTS)
 
 ## Backups e restauração
 
-Política recomendada:
+A rotina em uso está resumida em [Ambiente de produção atual](#ambiente-de-produção-atual). Política recomendada para qualquer instalação:
 
 - `pg_dump` diário em formato custom, com retenção de 7 diários e 4 semanais, mais uma cópia do volume `uploads` (ou nada além do dump, com `STORAGE_DRIVER=database`).
 - Arquivos fora do servidor e fora do diretório do projeto, criptografados (por exemplo, `gpg --symmetric` ou `age`) e com acesso restrito: o dump contém hashes de senha, dados pessoais fictícios ou reais e a relação entre votantes e escolhas.
@@ -205,4 +237,4 @@ Esse procedimento é executado a cada CI por `tests/compose/backup-restore.sh`, 
 
 4. **compose** — sobe a pilha completa com credenciais descartáveis geradas na execução e publicada só em `127.0.0.1`. Verifica a saúde do PostgreSQL, a conclusão do serviço `setup`, as migrations, `db:verify`, a ausência de porta publicada no banco, o usuário não root, a segregação das credenciais, a recusa das senhas de exemplo, os três portais, a demonstração, o envio de imagem, os relatórios em PDF, as sessões e a votação. Depois encerra os serviços conferindo o código de saída 0, recria os contêineres com os mesmos volumes, confere a persistência dos dados e das imagens, ensaia backup e restauração e remove tudo.
 
-O perfil `proxy` é validado só na configuração: a emissão do certificado depende de um domínio real apontado para o servidor.
+Na CI, o perfil `proxy` é validado só na configuração: a emissão do certificado depende de um domínio real apontado para o servidor.

@@ -27,9 +27,22 @@ npm run screenshots # regenera docs/screenshots
 
 Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`). Para usar um navegador já instalado, defina `E2E_BROWSER_CHANNEL=chrome` ou `msedge`. Não é preciso preparar o banco manualmente.
 
+## Resultado da última CI
+
+[Execução 52423187654](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52423187654), no commit `dbe842b`:
+
+| Suíte | Aprovados | Ignorados |
+| --- | --- | --- |
+| Unitários | 35 | 0 |
+| Integração | 106 | 0 |
+| End-to-end | 68 | 2 |
+| **Total** | **209** | **2** |
+
+Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fluxo administrativo do portal rodam no projeto desktop e são dispensados no mobile. A mesma execução aprovou as 47 verificações do `db:verify` e o job `compose`, cujas verificações não entram nesse total.
+
 ## Suítes
 
-### Unitários (31 testes)
+### Unitários (35 testes)
 
 | Arquivo | Cobertura |
 | --- | --- |
@@ -56,7 +69,7 @@ Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`).
 | `uploads-public.test.js` (10) | Conversão para WebP, visibilidade pública/privada, conteúdo falso com extensão de imagem, SVG/GIF, finalidade, 413, imagem de outro condomínio; portal só com conteúdo publicado, sem dados pessoais, portais ocultos, SEO escapado, somente leitura |
 | `system.test.js` (9) | Health check, CSP e cabeçalhos, 404 JSON/HTML, arquivos sensíveis inacessíveis, OpenAPI (caminhos esperados, parâmetros declarados, sem `senha_hash`), séries de gráficos, PDFs válidos de todos os relatórios, dashboard por condomínio |
 
-### End-to-end (70 execuções: 68 aprovadas e 2 ignoradas de propósito — 29 cenários × 2 dispositivos, mais 11 de responsividade e capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
+### End-to-end (70 execuções: 68 aprovadas e 2 ignoradas de propósito — 29 cenários × 2 dispositivos, mais 11 de responsividade e 1 de capturas; os fluxos de painel do portal e da acessibilidade rodam só no desktop)
 
 | Arquivo | Cobertura |
 | --- | --- |

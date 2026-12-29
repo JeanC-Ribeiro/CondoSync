@@ -2,11 +2,22 @@
 
 [Versão em português](README.md)
 
+[![CI](https://github.com/JeanC-Ribeiro/CondoSync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JeanC-Ribeiro/CondoSync/actions/workflows/ci.yml)
+
+**Try it online:**
+
+- **Application**: https://condosync.jeancr.dev/
+- **Demo**: https://condosync.jeancr.dev/admin
+- **Public portals**: https://condosync.jeancr.dev/blog
+- **API documentation**: https://condosync.jeancr.dev/api/docs
+
+The demo requires no sign-up: at `/admin`, just click **Explorar o ambiente demonstrativo** (explore the demo environment). Each visitor gets an isolated, temporary copy with fictional data.
+
 CondoSync is a **multi-tenant** web platform for managing residential, business and mixed-use condominiums. It covers residents, visits, units, companies and office suites, service tickets, services, scheduling, staff, teams, alerts, news, events and polls. It includes an admin panel, a public portal for each condominium, charts, PDF reports and an isolated demo environment for each visitor.
 
-It is one of the projects in my Full Stack development portfolio. I worked on it end to end: database modeling, REST API, security, user interface, automated tests, Docker packaging and continuous integration.
+It is one of the projects in my Full Stack development portfolio. I worked on it end to end: database modeling, REST API, security, user interface, automated tests, continuous integration, VPS hosting, backups and monitoring.
 
-![Admin dashboard](docs/screenshots/dashboard-claro.png)
+![Admin dashboard in the dark theme](docs/screenshots/dashboard-escuro.png)
 
 ## Project origin
 
@@ -48,6 +59,22 @@ This repository is that **independent, modernized reconstruction**. It uses a di
 - **Documented REST API**: OpenAPI 3.1, with Swagger UI at `/api/docs`.
 - **UI** in Brazilian Portuguese, with light, dark or system theme, responsive from 360 px to wide screens and no frontend framework.
 
+## Skills demonstrated
+
+| Area | In the project |
+| --- | --- |
+| Full-stack development | Node.js and Express API, admin panel and portals in framework-free JavaScript |
+| Multi-tenant architecture | A single application serves residential, business and mixed-use condominiums with separate data |
+| Relational database | PostgreSQL with versioned migrations, composite keys, triggers and least-privilege roles |
+| REST API | Contracts validated with zod and OpenAPI 3.1 documentation |
+| Authentication and authorization | Server-side sessions, access profiles and a condominium link check on every request |
+| Security and data isolation | CSRF, CSP, rate limiting, audit trail and separate database credentials per service |
+| Responsive interfaces | Layout checked at 10 resolutions, with light and dark themes and accessibility checks |
+| Automated testing | Unit, integration and end-to-end tests run in CI |
+| Infrastructure and deployment | Docker Compose on a Linux VPS, with a reverse proxy and HTTPS |
+| Backup and recovery | Daily routine with retention and a tested restore |
+| Availability monitoring | Periodic external checks with e-mail alerts |
+
 ## Stack
 
 | Layer | Technologies |
@@ -56,16 +83,23 @@ This repository is that **independent, modernized reconstruction**. It uses a di
 | Database | PostgreSQL 15+ (`pg`), versioned SQL migrations with checksums |
 | Frontend | Framework-free HTML, CSS and JavaScript (ES modules), Bootstrap 5.3, Bootstrap Icons, Chart.js 4 — all served locally |
 | Quality | `node:test` + supertest, Playwright, ESLint 9, Prettier, GitHub Actions |
+| Infrastructure | Docker, Docker Compose, Caddy, Ubuntu 24.04 LTS, Better Stack |
 
 ## Screenshots
 
-| Dashboard (dark theme) | Companies (business condominium) |
+| Landing page | Login |
 | --- | --- |
-| ![Dark dashboard](docs/screenshots/dashboard-escuro.png) | ![Companies](docs/screenshots/empresas.png) |
+| ![Landing page](docs/screenshots/landing.png) | ![Login screen](docs/screenshots/login.png) |
+| **Dashboard (light theme)** | **Companies (business condominium)** |
+| ![Dashboard in the light theme](docs/screenshots/dashboard-claro.png) | ![Companies](docs/screenshots/empresas.png) |
+| **Service tickets** | **Service schedule** |
+| ![Service tickets](docs/screenshots/chamados.png) | ![Service schedule](docs/screenshots/agenda.png) |
 | **Public portal** | **Poll in the portal** |
-| ![Portal](docs/screenshots/portal.png) | ![Poll](docs/screenshots/portal-enquete.png) |
-| **Tablet (768 px)** | **Smartphone (390 px)** |
-| ![Dashboard on tablet](docs/screenshots/dashboard-tablet.png) | ![Dashboard on smartphone](docs/screenshots/dashboard-mobile.png) |
+| ![Public portal](docs/screenshots/portal.png) | ![Poll in the portal](docs/screenshots/portal-enquete.png) |
+
+| Tablet (768 px) | Smartphone (390 px) | Portal on a smartphone |
+| --- | --- | --- |
+| ![Visits on a tablet, dark theme](docs/screenshots/visitas-tablet-escuro.png) | ![Dashboard on a smartphone, dark theme](docs/screenshots/dashboard-mobile.png) | ![Portal on a smartphone, dark theme](docs/screenshots/portal-mobile-escuro.png) |
 
 More screenshots are available in [`docs/screenshots`](docs/screenshots), generated by `npm run screenshots`.
 
@@ -158,8 +192,8 @@ Seeds create three **fictional** condominiums: *Residencial Aurora* (residential
 
 To explore the system without credentials:
 
-1. Open `/admin` and click **Explorar o ambiente demonstrativo**. You get a private copy of the three fictional condominiums, valid for 2 hours. In it, you can create, edit, deactivate, generate reports and use **Restaurar dados** to reset everything.
-2. Open a condominium portal (`/blog/residencial-aurora`, `/blog/business-tower` or `/blog/urban-life`) and click **Experimentar como morador** or **colaborador** to vote in a poll as a fictional person.
+1. Open [`/admin`](https://condosync.jeancr.dev/admin) and click **Explorar o ambiente demonstrativo**. You get a private copy of the three fictional condominiums, valid for 2 hours. In it, you can create, edit, deactivate, generate reports and use **Restaurar dados** to reset everything.
+2. Open a condominium portal ([Residencial Aurora](https://condosync.jeancr.dev/blog/residencial-aurora), [Business Tower](https://condosync.jeancr.dev/blog/business-tower) or [Urban Life](https://condosync.jeancr.dev/blog/urban-life)) and click **Experimentar como morador** or **colaborador** to vote in a poll as a fictional person.
 
 Each visitor only sees their own copy. Demo sessions have no platform privileges, have creation and upload quotas and are removed automatically when they expire.
 
@@ -169,11 +203,30 @@ I treated tests as part of the product: they cover everything from isolation bet
 
 | Suite | Scope | Last run |
 | --- | --- | --- |
-| Unit (`node:test`) | validation, dates, tax IDs, passwords, configuration | 31 passed |
+| Unit (`node:test`) | validation, dates, tax IDs, passwords, configuration | 35 passed |
 | Integration (supertest + test PostgreSQL) | authentication, multi-tenancy, CRUD for every resource, voting, security, startup checks | 106 passed |
-| End-to-end (Playwright) | admin panel, portal, resident area, responsiveness and accessibility | see [docs/testes.md](docs/testes.md) |
+| End-to-end (Playwright) | admin panel, portal, resident area, responsiveness and accessibility | 68 passed and 2 intentionally skipped |
 
-Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`.
+The last CI run passed 209 tests. Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`. Details in [docs/testes.md](docs/testes.md) (Portuguese).
+
+## Infrastructure and hosting
+
+CondoSync is live at https://condosync.jeancr.dev/, with the following setup:
+
+| Aspect | Implementation |
+| --- | --- |
+| Server | Hostinger VPS running Ubuntu 24.04 LTS |
+| Runtime | Node.js application and PostgreSQL in containers, with Docker Compose |
+| Entry point and HTTPS | Caddy as the reverse proxy, installed on the VPS as a systemd service, with automatic certificate issuance and renewal |
+| Administrative access | SSH with key-based authentication |
+| Network | Server firewall; neither the application nor the database is directly exposed to the internet |
+| Continuous integration | GitHub Actions: code quality, Docker image, tests and the full Compose stack |
+| Backup | Automated daily routine, with daily and weekly retention |
+| Off-site copy | Encrypted and, for now, made manually |
+| Recovery | Database restore tested, with 47 of 47 structural checks passed |
+| Availability | External monitoring by Better Stack every three minutes, with e-mail alert delivery tested |
+
+CI validates every change pushed to `main`; deployment to the VPS is a separate step. Details in [docs/deploy.md](docs/deploy.md) (Portuguese).
 
 ## Deployment
 
@@ -181,7 +234,7 @@ The repository includes:
 
 - a Dockerfile, with a non-root user and a health check;
 - a Docker Compose stack with PostgreSQL and a database setup step;
-- an optional `proxy` profile with Caddy, providing automatic HTTPS, gzip/zstd compression and HSTS;
+- an optional `proxy` profile with Caddy in a container, providing automatic HTTPS, gzip/zstd compression and HSTS (the current hosting uses Caddy installed on the server);
 - the CI workflow.
 
 Neither the API process nor PostgreSQL is exposed directly: the database is only reachable on the internal network, and the app is published only on `127.0.0.1`, behind the proxy. The step-by-step guide, backups and restore are in [docs/deploy.md](docs/deploy.md) (Portuguese).
@@ -200,7 +253,7 @@ Detailed documentation is written in Portuguese.
 | [Resident portal](docs/portal-moradores.md) | Portal access, secure voting, secrecy and demo |
 | [Security](docs/seguranca.md) | Implemented controls and limitations |
 | [Testing](docs/testes.md) | Strategy, suites and how to run them |
-| [Deployment](docs/deploy.md) | Environment variables, Docker and production |
+| [Deployment](docs/deploy.md) | Current production environment, environment variables and deployment guide |
 | [Image credits](docs/creditos-imagens.md) | Authors, sources, licenses and modifications of the photographs |
 | [Technical decisions](docs/decisoes-tecnicas.md) | Choices and alternatives considered |
 | [Technical audit](docs/auditoria-tecnica.md) | Functional, security, voting, database and UI review, and publication readiness |

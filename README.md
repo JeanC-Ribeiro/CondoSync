@@ -2,11 +2,22 @@
 
 [English version](README.en.md)
 
+[![CI](https://github.com/JeanC-Ribeiro/CondoSync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JeanC-Ribeiro/CondoSync/actions/workflows/ci.yml)
+
+**Acesse o projeto:**
+
+- **Aplicação**: https://condosync.jeancr.dev/
+- **Demonstração**: https://condosync.jeancr.dev/admin
+- **Portais públicos**: https://condosync.jeancr.dev/blog
+- **Documentação da API**: https://condosync.jeancr.dev/api/docs
+
+A demonstração não exige cadastro: em `/admin`, basta clicar em **Explorar o ambiente demonstrativo**. Cada visitante recebe uma cópia isolada e temporária, com dados fictícios.
+
 O CondoSync é uma plataforma web **multicondomínios** para administrar condomínios residenciais, empresariais e mistos. Ela cobre moradores, visitas, unidades, empresas e salas comerciais, chamados, serviços, agendamentos, funcionários, equipes, alertas, notícias, eventos e enquetes. Inclui painel administrativo, portal público para cada condomínio, gráficos, relatórios em PDF e um ambiente demonstrativo isolado para cada visitante.
 
-É um dos projetos do meu portfólio de desenvolvimento Full Stack. Nele, trabalhei de ponta a ponta: modelagem do banco, API REST, segurança, interface, testes automatizados, empacotamento com Docker e integração contínua.
+É um dos projetos do meu portfólio de desenvolvimento Full Stack. Nele, trabalhei de ponta a ponta: modelagem do banco, API REST, segurança, interface, testes automatizados, integração contínua, hospedagem em VPS, backup e monitoramento.
 
-![Dashboard do painel administrativo](docs/screenshots/dashboard-claro.png)
+![Dashboard do painel administrativo no tema escuro](docs/screenshots/dashboard-escuro.png)
 
 ## Origem do projeto
 
@@ -48,6 +59,22 @@ Este repositório é essa **reconstrução independente e modernizada**. A stack
 - **API REST documentada** em OpenAPI 3.1, com Swagger UI em `/api/docs`.
 - **Interface** em português, com tema claro, escuro ou do sistema, responsiva de 360 px a telas largas e sem frameworks de frontend.
 
+## Competências demonstradas
+
+| Área | No projeto |
+| --- | --- |
+| Desenvolvimento full-stack | API em Node.js e Express, painel administrativo e portais em JavaScript sem framework |
+| Arquitetura multicondomínios | Uma única aplicação atende condomínios residenciais, empresariais e mistos com dados separados |
+| Banco de dados relacional | PostgreSQL com migrations versionadas, chaves compostas, gatilhos e papéis de privilégio mínimo |
+| API REST | Contratos validados com zod e documentação OpenAPI 3.1 |
+| Autenticação e autorização | Sessões no servidor, perfis de acesso e verificação de vínculo a cada requisição |
+| Segurança e isolamento de dados | CSRF, CSP, rate limiting, auditoria e credenciais de banco separadas por serviço |
+| Interfaces responsivas | Leiaute verificado em 10 resoluções, com temas claro e escuro e verificações de acessibilidade |
+| Testes automatizados | Testes unitários, de integração e end-to-end executados na CI |
+| Infraestrutura e deploy | Docker Compose em VPS Linux, com proxy reverso e HTTPS |
+| Backup e recuperação | Rotina diária com retenção e restauração testada |
+| Monitoramento de disponibilidade | Verificação externa periódica com alertas por e-mail |
+
 ## Stack
 
 | Camada | Tecnologias |
@@ -56,16 +83,23 @@ Este repositório é essa **reconstrução independente e modernizada**. A stack
 | Banco | PostgreSQL 15+ (`pg`), migrations SQL versionadas com checksum |
 | Frontend | HTML, CSS e JavaScript (módulos ES) sem framework, Bootstrap 5.3, Bootstrap Icons, Chart.js 4 — servidos localmente |
 | Qualidade | `node:test` + supertest, Playwright, ESLint 9, Prettier, GitHub Actions |
+| Infraestrutura | Docker, Docker Compose, Caddy, Ubuntu 24.04 LTS, Better Stack |
 
 ## Capturas de tela
 
-| Painel (tema escuro) | Empresas (condomínio empresarial) |
+| Página inicial | Login |
 | --- | --- |
-| ![Dashboard escuro](docs/screenshots/dashboard-escuro.png) | ![Empresas](docs/screenshots/empresas.png) |
+| ![Página inicial](docs/screenshots/landing.png) | ![Tela de login](docs/screenshots/login.png) |
+| **Dashboard (tema claro)** | **Empresas (condomínio empresarial)** |
+| ![Dashboard no tema claro](docs/screenshots/dashboard-claro.png) | ![Empresas](docs/screenshots/empresas.png) |
+| **Chamados** | **Agenda de serviços** |
+| ![Chamados](docs/screenshots/chamados.png) | ![Agenda de serviços](docs/screenshots/agenda.png) |
 | **Portal público** | **Enquete no portal** |
-| ![Portal](docs/screenshots/portal.png) | ![Enquete](docs/screenshots/portal-enquete.png) |
-| **Tablet (768 px)** | **Smartphone (390 px)** |
-| ![Dashboard no tablet](docs/screenshots/dashboard-tablet.png) | ![Dashboard no smartphone](docs/screenshots/dashboard-mobile.png) |
+| ![Portal público](docs/screenshots/portal.png) | ![Enquete no portal](docs/screenshots/portal-enquete.png) |
+
+| Tablet (768 px) | Smartphone (390 px) | Portal no smartphone |
+| --- | --- | --- |
+| ![Visitas no tablet, tema escuro](docs/screenshots/visitas-tablet-escuro.png) | ![Dashboard no smartphone, tema escuro](docs/screenshots/dashboard-mobile.png) | ![Portal no smartphone, tema escuro](docs/screenshots/portal-mobile-escuro.png) |
 
 Há outras capturas em [`docs/screenshots`](docs/screenshots), geradas por `npm run screenshots`.
 
@@ -158,8 +192,8 @@ Os seeds criam três condomínios **fictícios**: *Residencial Aurora* (residenc
 
 Para conhecer o sistema sem credenciais:
 
-1. Abra `/admin` e clique em **Explorar o ambiente demonstrativo**. Você recebe uma cópia própria dos três condomínios fictícios, válida por 2 horas. Nela, pode cadastrar, editar, inativar, gerar relatórios e usar **Restaurar dados** para voltar ao estado inicial.
-2. Abra o portal de um condomínio (`/blog/residencial-aurora`, `/blog/business-tower` ou `/blog/urban-life`) e clique em **Experimentar como morador** ou **colaborador** para votar numa enquete com uma pessoa fictícia.
+1. Abra [`/admin`](https://condosync.jeancr.dev/admin) e clique em **Explorar o ambiente demonstrativo**. Você recebe uma cópia própria dos três condomínios fictícios, válida por 2 horas. Nela, pode cadastrar, editar, inativar, gerar relatórios e usar **Restaurar dados** para voltar ao estado inicial.
+2. Abra o portal de um condomínio ([Residencial Aurora](https://condosync.jeancr.dev/blog/residencial-aurora), [Business Tower](https://condosync.jeancr.dev/blog/business-tower) ou [Urban Life](https://condosync.jeancr.dev/blog/urban-life)) e clique em **Experimentar como morador** ou **colaborador** para votar numa enquete com uma pessoa fictícia.
 
 Cada visitante enxerga apenas a própria cópia. A sessão demonstrativa não tem privilégios de plataforma, tem cotas de criação e de upload e é removida automaticamente quando expira.
 
@@ -169,11 +203,30 @@ Tratei os testes como parte do produto: eles cobrem do isolamento entre condomí
 
 | Suíte | Conteúdo | Resultado na última execução |
 | --- | --- | --- |
-| Unitários (`node:test`) | validações, datas, documentos, senhas, configuração | 31 aprovados |
+| Unitários (`node:test`) | validações, datas, documentos, senhas, configuração | 35 aprovados |
 | Integração (supertest + PostgreSQL de teste) | autenticação, multicondomínio, CRUD de todos os recursos, votação, segurança, inicialização | 106 aprovados |
-| End-to-end (Playwright) | painel, portal, área do morador, responsividade e acessibilidade | ver [docs/testes.md](docs/testes.md) |
+| End-to-end (Playwright) | painel, portal, área do morador, responsividade e acessibilidade | 68 aprovados e 2 ignorados de propósito |
 
-Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`.
+São 209 testes aprovados na última CI. Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`. Detalhes em [docs/testes.md](docs/testes.md).
+
+## Infraestrutura e hospedagem
+
+O CondoSync está em operação em https://condosync.jeancr.dev/, com a seguinte estrutura:
+
+| Aspecto | Implementação |
+| --- | --- |
+| Servidor | VPS Hostinger com Ubuntu 24.04 LTS |
+| Execução | Aplicação Node.js e PostgreSQL em contêineres, com Docker Compose |
+| Entrada e HTTPS | Caddy como proxy reverso, instalado na VPS como serviço do systemd, com emissão e renovação automáticas dos certificados |
+| Acesso administrativo | SSH com autenticação por chave |
+| Rede | Firewall no servidor; aplicação e banco não ficam expostos diretamente à internet |
+| Integração contínua | GitHub Actions: qualidade de código, imagem Docker, testes e pilha completa do Compose |
+| Backup | Rotina diária automatizada, com retenção diária e semanal |
+| Cópia externa | Criptografada e, por enquanto, feita manualmente |
+| Recuperação | Restauração do banco testada, com 47 de 47 verificações estruturais aprovadas |
+| Disponibilidade | Monitoramento externo pelo Better Stack a cada três minutos, com envio de alertas por e-mail testado |
+
+A CI valida cada alteração enviada à `main`; o deploy na VPS é uma etapa separada. Detalhes em [docs/deploy.md](docs/deploy.md).
 
 ## Publicação
 
@@ -181,7 +234,7 @@ O repositório inclui:
 
 - um Dockerfile, com usuário não root e health check;
 - um Docker Compose com PostgreSQL e uma etapa de preparação do banco;
-- um perfil opcional `proxy` com Caddy, que oferece HTTPS automático, compressão gzip/zstd e HSTS;
+- um perfil opcional `proxy` com Caddy em contêiner, que oferece HTTPS automático, compressão gzip/zstd e HSTS (a hospedagem atual usa o Caddy instalado no servidor);
 - o workflow de CI.
 
 A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível pela rede interna, e a aplicação é publicada apenas em `127.0.0.1`, atrás do proxy. O passo a passo, os backups e a restauração estão em [docs/deploy.md](docs/deploy.md).
@@ -198,7 +251,7 @@ A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível 
 | [Portal de moradores](docs/portal-moradores.md) | Acesso ao portal, votação segura, sigilo e demonstração |
 | [Segurança](docs/seguranca.md) | Controles implementados e limitações |
 | [Testes](docs/testes.md) | Estratégia, suítes e como executar |
-| [Deploy](docs/deploy.md) | Variáveis de ambiente, Docker e produção |
+| [Deploy](docs/deploy.md) | Ambiente de produção atual, variáveis de ambiente e guia de implantação |
 | [Créditos das imagens](docs/creditos-imagens.md) | Autores, fontes, licenças e modificações das fotografias |
 | [Decisões técnicas](docs/decisoes-tecnicas.md) | Escolhas e alternativas consideradas |
 | [Auditoria técnica](docs/auditoria-tecnica.md) | Revisão funcional, segurança, votação, banco, interface e prontidão para publicação |

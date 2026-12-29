@@ -2,6 +2,8 @@
 
 Estado do CondoSync ao fim do desenvolvimento (24/12/2026). Os números abaixo vêm de execuções reais neste ambiente (Windows 11, Node.js 20.15.1, PostgreSQL 18 em cluster local do projeto, Chrome instalado no sistema para os testes e2e). O que não pôde ser executado está indicado explicitamente.
 
+> **Atualização de 29/12/2026**: após a conclusão da etapa descrita neste relatório, o CondoSync foi implantado com sucesso em https://condosync.jeancr.dev/. O ambiente em uso está descrito em [deploy.md](deploy.md#ambiente-de-produção-atual). O restante do documento preserva o registro histórico da etapa original.
+
 ## Resultado das verificações
 
 | Verificação | Comando | Resultado |
@@ -59,6 +61,6 @@ Verificações manuais no navegador (Playwright via MCP) durante o desenvolvimen
 ## Pendências que dependem de autorização
 
 1. **Versionamento**: repositório Git criado em 25/12/2026 com os 16 commits de [commits-propostos.md](commits-propostos.md), seguidos de commits de correção de compatibilidade e metadados.
-2. **Publicação**: repositório no GitHub em https://github.com/JeanC-Ribeiro/CondoSync, com a CI aprovada; o **deploy** não foi realizado.
+2. **Publicação**: repositório no GitHub em https://github.com/JeanC-Ribeiro/CondoSync, com a CI aprovada; o **deploy** não foi realizado nesta etapa (ver a atualização de 29/12/2026 no início do documento).
 3. **Licença**: `LICENSE` (MIT) com o titular "Jean Ribeiro and CondoSync contributors", confirmado pelo proprietário; os créditos do trabalho coletivo original ficam na seção Autoria do README.
 4. **README**: a reconstrução é atribuída a Jean Ribeiro; a seção de origem descreve o trabalho coletivo da turma sem nomear os demais integrantes.
