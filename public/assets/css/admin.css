@@ -122,7 +122,7 @@ html:not(.layout-ready) .main-area {
   inset: 0;
   z-index: 1035;
   display: none;
-  background: rgb(2 6 23 / 55%);
+  background: rgb(var(--cs-overlay-rgb) / 55%);
 }
 
 .main-area {
@@ -143,7 +143,7 @@ html:not(.layout-ready) .main-area {
   gap: 0.75rem;
   height: var(--cs-topbar-height);
   padding: 0 1.5rem;
-  background: color-mix(in srgb, var(--bs-body-bg) 86%, transparent);
+  background: color-mix(in srgb, var(--cs-header-bg) 86%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--bs-border-color);
 }
@@ -759,7 +759,7 @@ html:not(.layout-ready) .main-area {
   background:
     radial-gradient(circle at 85% 10%, rgb(20 184 166 / 22%), transparent 40%),
     radial-gradient(circle at 10% 90%, rgb(15 76 92 / 35%), transparent 45%),
-    linear-gradient(135deg, #0b1f3a, #0f2f45 60%, #0f4c5c);
+    linear-gradient(135deg, var(--cs-brand-base), var(--cs-brand-mid) 60%, var(--cs-petrol));
 }
 
 .login-wrapper {

@@ -6,6 +6,8 @@
   --portal-line: #e7e2d9;
   --portal-muted: #5f6b7a;
   --portal-card: #ffffff;
+  --portal-header-bg: var(--portal-card);
+  --portal-footer-bg: var(--cs-brand-base);
   --portal-serif: 'Georgia', 'Cambria', 'Times New Roman', serif;
   color: var(--portal-ink);
   background: var(--portal-paper);
@@ -13,10 +15,12 @@
 
 [data-bs-theme='dark'] .portal-body {
   --portal-ink: #e8edf4;
-  --portal-paper: #0c1522;
-  --portal-line: #1f2d40;
+  --portal-paper: var(--bs-body-bg);
+  --portal-line: var(--bs-border-color);
   --portal-muted: #9aa8bb;
-  --portal-card: #111d2e;
+  --portal-card: var(--cs-surface);
+  --portal-header-bg: var(--cs-header-bg);
+  --portal-footer-bg: var(--cs-header-bg);
   --portal-accent: #2dd4bf;
 }
 
@@ -28,7 +32,7 @@
   position: sticky;
   top: 0;
   z-index: 1020;
-  background: color-mix(in srgb, var(--portal-card) 88%, transparent);
+  background: color-mix(in srgb, var(--portal-header-bg) 88%, transparent);
   border-bottom: 1px solid var(--portal-line);
   backdrop-filter: saturate(160%) blur(12px);
 }
@@ -138,7 +142,7 @@
   display: flex;
   align-items: flex-end;
   color: #fff;
-  background-color: #0b1f3a;
+  background-color: var(--cs-brand-base);
   background-position: center;
   background-size: cover;
 }
@@ -147,7 +151,11 @@
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(180deg, rgb(11 31 58 / 10%) 0%, rgb(11 31 58 / 85%) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--cs-brand-base-rgb) / 10%) 0%,
+    rgb(var(--cs-brand-base-rgb) / 85%) 100%
+  );
 }
 
 .portal-hero > .container {
@@ -393,7 +401,7 @@
   padding: 2.5rem 0;
   font-size: 0.9rem;
   color: #cbd5e1;
-  background: #0b1f3a;
+  background: var(--portal-footer-bg);
 }
 
 .portal-footer a {
@@ -580,7 +588,7 @@
   height: 32px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, var(--portal-accent-strong), #0b1f3a);
+  background: linear-gradient(135deg, var(--portal-accent-strong), var(--cs-brand-base));
   border-radius: 50%;
 }
 
@@ -769,7 +777,7 @@
 
 [data-bs-theme='dark'] .portal-alert-info {
   color: #bfdbfe;
-  background: #0b1d3d;
+  background: var(--cs-surface-2);
   border-color: #1e3a8a;
 }
 
@@ -901,8 +909,12 @@
   box-shadow: 0 30px 60px -20px rgb(0 0 0 / 45%);
 }
 
+[data-bs-theme='dark'] .portal-dialog {
+  background: var(--cs-surface-elevated);
+}
+
 .portal-dialog::backdrop {
-  background: rgb(11 31 58 / 55%);
+  background: rgb(var(--cs-brand-base-rgb) / 55%);
   backdrop-filter: blur(2px);
 }
 

@@ -17,6 +17,11 @@
   --cs-sidebar-width: 264px;
   --cs-sidebar-collapsed-width: 76px;
   --cs-topbar-height: 64px;
+  --cs-brand-base: #0b1f3a;
+  --cs-brand-base-rgb: 11 31 58;
+  --cs-brand-mid: #0f2f45;
+  --cs-hero-mid: #0f3346;
+  --cs-overlay-rgb: 2 6 23;
 }
 
 [data-bs-theme='light'] {
@@ -33,6 +38,7 @@
   --bs-focus-ring-color: rgb(20 184 166 / 35%);
   --cs-surface: #ffffff;
   --cs-surface-2: #f8fafc;
+  --cs-header-bg: var(--bs-body-bg);
   --cs-sidebar-bg: #0b1f3a;
   --cs-sidebar-color: #c7d2e1;
   --cs-sidebar-active: #ffffff;
@@ -44,20 +50,31 @@
 }
 
 [data-bs-theme='dark'] {
-  --bs-body-bg: #0a1426;
+  --bs-body-bg: #121212;
+  --bs-body-bg-rgb: 18, 18, 18;
   --bs-body-color: #e2e8f0;
   --bs-secondary-color: #94a3b8;
-  --bs-tertiary-bg: #111f36;
-  --bs-border-color: #22324d;
+  --bs-secondary-bg: #262626;
+  --bs-secondary-bg-rgb: 38, 38, 38;
+  --bs-tertiary-bg: #262626;
+  --bs-tertiary-bg-rgb: 38, 38, 38;
+  --bs-border-color: #333333;
   --bs-primary: #2dd4bf;
   --bs-primary-rgb: 45, 212, 191;
   --bs-link-color: #5eead4;
   --bs-link-color-rgb: 94, 234, 212;
   --bs-link-hover-color: #99f6e4;
   --bs-focus-ring-color: rgb(45 212 191 / 40%);
-  --cs-surface: #0f1d33;
-  --cs-surface-2: #13233d;
-  --cs-sidebar-bg: #07101f;
+  --cs-surface: #1e1e1e;
+  --cs-surface-2: #262626;
+  --cs-surface-elevated: #262626;
+  --cs-header-bg: #181818;
+  --cs-sidebar-bg: #181818;
+  --cs-brand-base: #121212;
+  --cs-brand-base-rgb: 18 18 18;
+  --cs-brand-mid: #1e1e1e;
+  --cs-hero-mid: #1e1e1e;
+  --cs-overlay-rgb: 0 0 0;
   --cs-sidebar-color: #9fb0c8;
   --cs-sidebar-active: #ffffff;
   --cs-accent: #2dd4bf;
@@ -65,6 +82,18 @@
   --cs-muted: #94a3b8;
   --cs-chart-grid: rgb(148 163 184 / 14%);
   --cs-chart-text: #cbd5e1;
+}
+
+[data-bs-theme='dark'] .modal {
+  --bs-modal-bg: var(--cs-surface-elevated);
+  --bs-tertiary-bg: var(--cs-surface);
+  --bs-tertiary-bg-rgb: 30, 30, 30;
+  --cs-surface-2: var(--cs-surface);
+}
+
+[data-bs-theme='dark'] .dropdown-menu {
+  --bs-dropdown-bg: var(--cs-surface-elevated);
+  --bs-dropdown-link-hover-bg: var(--bs-border-color);
 }
 
 body {
