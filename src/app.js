@@ -20,6 +20,7 @@ import { buildSystemRouter, healthHandler } from './routes/systemRoutes.js';
 import { buildTenantRouter, crudServices } from './routes/tenantRoutes.js';
 
 const STATIC_OPTIONS = { index: false, fallthrough: true, maxAge: 0 };
+const PUBLIC_API_DOCUMENTS = new Set(['/health', '/openapi.json', '/demo']);
 const VENDOR_OPTIONS = { ...STATIC_OPTIONS, maxAge: config.isProduction ? '1d' : 0 };
 
 function vendor(relative) {
@@ -38,8 +39,17 @@ function mountStatic(app) {
   app.get('/favicon.ico', (_req, res) => res.redirect(301, '/assets/img/favicon.svg'));
 }
 
+function privateByDefault(req, res, next) {
+  const publicDocument = req.method === 'GET' && PUBLIC_API_DOCUMENTS.has(req.path);
+  if (!publicDocument) {
+    res.set('Cache-Control', 'no-store');
+  }
+  next();
+}
+
 function buildApiRouter(limiters) {
   const api = express.Router();
+  api.use(privateByDefault);
   api.use(limiters.api);
   api.use(originCheck);
   api.use(
