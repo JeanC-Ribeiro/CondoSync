@@ -11,7 +11,10 @@ import {
 const [ADMIN] = PANEL_ADMINS;
 const SLUG = 'e2e-saida-misto';
 
-test.use({ launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] } });
+test.use({
+  channel: process.env.E2E_BROWSER_CHANNEL || 'chromium',
+  launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] },
+});
 
 async function recordRestorations(page) {
   await page.addInitScript(() => {
