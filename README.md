@@ -209,7 +209,9 @@ Tratei os testes como parte do produto: eles cobrem do isolamento entre condomí
 | Integração (supertest + PostgreSQL de teste) | autenticação, multicondomínio, CRUD de todos os recursos, votação, segurança, logout, política de cache, inicialização | 136 aprovados |
 | End-to-end (Playwright) | painel, portal, área do morador, encerramento de sessão, páginas restauradas, responsividade e acessibilidade | 196 aprovados e 2 ignorados de propósito |
 
-São 367 testes aprovados na minha máquina, com Node.js 24, além das 47 verificações estruturais do banco. Esse resultado é do commit `2ad47c9`, que em 29/12/2026 ainda não tinha passado pela CI nem sido implantado na aplicação hospedada. A última CI anterior a ele, a [execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), aprovou 209 testes no commit `e73c82b`.
+São 367 testes aprovados na [execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946) da CI, no commit `53e7bb0`, sem falhas nem novas tentativas. Os quatro jobs passaram, com as 47 verificações estruturais do banco, nenhuma vulnerabilidade no `npm audit` e backup e restauração conferidos. A CI anterior a essa versão, a [execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), aprovou 209 testes no commit `e73c82b`.
+
+**Situação em 29/12/2026:** essa versão está no GitHub e foi aprovada pela CI, mas ainda não foi implantada na VPS. A aplicação hospedada continua sem as correções de logout, sessão e cache.
 
 Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`. Detalhes em [docs/testes.md](docs/testes.md).
 
@@ -270,7 +272,7 @@ A API e o PostgreSQL não ficam expostos diretamente: o banco só é acessível 
 - A aplicação não comprime respostas. Em produção, a compressão e o TLS ficam a cargo do proxy reverso.
 - Pessoas sem CPF cadastrado são identificadas pelo cadastro. Se a mesma pessoa for cadastrada de novo sem CPF, o sistema não consegue reconhecê-la como a mesma. Com CPF, recadastros e correções de documento são reconhecidos.
 - Ao sair em uma aba, outra aba já aberta continua mostrando os dados carregados até a próxima ação ou recarga; não há sincronização entre abas.
-- A proteção das páginas restauradas pelo navegador foi testada só no Chrome. Falta conferir no Firefox e no Safari.
+- A proteção das páginas restauradas pelo navegador foi testada só no Chrome e no Chromium, este também no Linux da CI. Falta conferir no Firefox e no Safari.
 - O limite de tentativas de login é mantido em memória, por instância do servidor.
 - O armazenamento de arquivos usa disco local ou o próprio PostgreSQL; não há integração com armazenamento em nuvem.
 

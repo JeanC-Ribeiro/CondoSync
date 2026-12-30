@@ -25,11 +25,41 @@ npm run test:e2e    # sobe o servidor na porta 3101 (E2E_PORT) e executa desktop
 npm run screenshots # regenera docs/screenshots
 ```
 
-Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`). Para usar um navegador já instalado, defina `E2E_BROWSER_CHANNEL=chrome` ou `msedge`. Não é preciso preparar o banco manualmente.
+Os testes e2e usam o Chromium do Playwright (`npx playwright install chromium`). Para usar um navegador já instalado, defina `E2E_BROWSER_CHANNEL=chrome` ou `msedge`. Sem essa variável, os testes rodam no Chrome Headless Shell, exceto `restored-pages.spec.js`, que usa o Chromium completo; o comando de instalação baixa os dois. Não é preciso preparar o banco manualmente.
 
 ## Resultados
 
-Os resultados locais e os da CI são de versões diferentes do código e não devem ser somados nem confundidos.
+Cada resultado abaixo é de uma execução própria; os totais não devem ser somados entre si.
+
+### CI atual
+
+[Execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), de 29/12/2026, no commit `53e7bb0`, em Ubuntu com Node.js 24.24.0 e PostgreSQL 16:
+
+| Suíte | Aprovados | Ignorados |
+| --- | --- | --- |
+| Unitários | 35 | 0 |
+| Integração | 136 | 0 |
+| End-to-end | 196 | 2 |
+| **Total** | **367** | **2** |
+
+Não houve falha nem nova tentativa (*retry*). Os quatro jobs foram aprovados:
+
+| Job | Resultado |
+| --- | --- |
+| `qualidade` | ESLint, Prettier, verificação de comentários e `npm audit` com 0 vulnerabilidades |
+| `imagem` | Configuração do Compose válida e imagem Docker construída |
+| `testes` | `db:verify` com 47 de 47 verificações e as três suítes acima |
+| `compose` | Pilha completa, com 47 de 47 verificações também no banco restaurado; backup e restauração com banco e uploads idênticos |
+
+As verificações do banco e do job `compose` não entram no total de testes.
+
+**Situação da versão em 29/12/2026:** está no GitHub e foi aprovada pela CI, mas ainda não foi implantada na VPS.
+
+### Correção do navegador dos testes de páginas restauradas
+
+A [execução 52591900322](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52591900322), no commit `7ced126`, falhou em 14 testes de `restored-pages.spec.js` (7 cenários em desktop e mobile). A causa era o ambiente de teste, não a aplicação: por padrão, o Playwright usa o Chrome Headless Shell, que não restaurou páginas pelo bfcache. Localmente os testes passavam porque usavam o Chrome instalado.
+
+O commit `53e7bb0` passou a executar esse arquivo no Chromium completo (`channel: 'chromium'`), sem mudar asserções, tempos limite ou novas tentativas. Na CI atual, os 16 testes do arquivo passaram no Linux. Em 14 deles, o teste só passa se o navegador registrar uma restauração efetiva pelo bfcache; os outros 2 verificam Voltar e Avançar após o logout.
 
 ### Execução local de 29/12/2026
 
@@ -42,7 +72,7 @@ Commit `2ad47c9`, no Windows 11, com Node.js 24.24.0, PostgreSQL 18 em instânci
 | End-to-end | 196 | 2 |
 | **Total** | **367** | **2** |
 
-O `db:verify` aprovou 47 de 47 verificações, que não entram nesse total. O job `compose` e o `npm audit` não foram executados localmente. Em 29/12/2026, essa versão ainda não tinha sido enviada ao GitHub, validada pela CI nem implantada na aplicação hospedada.
+O `db:verify` aprovou 47 de 47 verificações, que não entram nesse total. O job `compose` e o `npm audit` não foram executados localmente. Essa execução é anterior ao envio ao GitHub e à CI atual.
 
 ### Última CI anterior a essa versão
 
@@ -107,7 +137,7 @@ Os 2 ignorados são intencionais: a auditoria de acessibilidade do painel e o fl
 
 `responseGate.js` é o auxiliar que retém e libera respostas nos cenários de resposta atrasada. `testDatabase.js` cria e remove os condomínios, contas e administradores próprios dos cenários de encerramento de sessão, sem depender dos dados de exemplo.
 
-O Playwright desativa o bfcache por padrão; `restored-pages.spec.js` o habilita ao iniciar o navegador. Esses cenários foram executados somente no Chrome: Firefox e Safari não foram testados.
+O Playwright desativa o bfcache por padrão; `restored-pages.spec.js` o habilita ao iniciar o navegador e exige o Chromium completo, porque o Chrome Headless Shell não restaura páginas por esse cache. Esses cenários foram executados somente no Chrome e no Chromium: Firefox e Safari não foram testados.
 
 ### Docker Compose (job `compose` da CI)
 

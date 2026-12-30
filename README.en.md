@@ -209,7 +209,9 @@ I treated tests as part of the product: they cover everything from isolation bet
 | Integration (supertest + test PostgreSQL) | authentication, multi-tenancy, CRUD for every resource, voting, security, logout, cache policy, startup checks | 136 passed |
 | End-to-end (Playwright) | admin panel, portal, resident area, session logout, restored pages, responsiveness and accessibility | 196 passed and 2 intentionally skipped |
 
-That is 367 tests passed on my machine, with Node.js 24, plus the 47 structural database checks. This result is for commit `2ad47c9`, which as of 2026-12-29 had not yet gone through CI or been deployed to the hosted application. The last CI run before it, [run 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), passed 209 tests on commit `e73c82b`.
+That is 367 tests passed in CI [run 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), on commit `53e7bb0`, with no failures or retries. All four jobs passed, with the 47 structural database checks, no vulnerabilities in `npm audit`, and backup and restore verified. The CI run before this version, [run 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), passed 209 tests on commit `e73c82b`.
+
+**Status as of 2026-12-29:** this version is on GitHub and has passed CI, but it has not yet been deployed to the VPS. The hosted application still lacks the logout, session and cache fixes.
 
 Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`. Details in [docs/testes.md](docs/testes.md) (Portuguese).
 
@@ -272,7 +274,7 @@ Detailed documentation is written in Portuguese.
 - The application does not compress responses. In production, compression and TLS are handled by the reverse proxy.
 - People registered without a CPF (Brazilian tax ID) are identified by their record. If the same person is registered again without a CPF, the system cannot tell it is the same person. With a CPF, re-registrations and document corrections are recognized.
 - After logging out in one tab, another tab that is already open keeps showing the data it had loaded until the next action or reload; there is no synchronization between tabs.
-- The protection of pages restored by the browser was tested only in Chrome. Firefox and Safari have yet to be checked.
+- The protection of pages restored by the browser was tested only in Chrome and Chromium, the latter also on Linux in CI. Firefox and Safari have yet to be checked.
 - Login rate limiting is kept in memory, per server instance.
 - File storage uses local disk or PostgreSQL itself; there is no cloud storage integration.
 
