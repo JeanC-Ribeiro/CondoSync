@@ -33,7 +33,7 @@ Cada resultado abaixo é de uma execução própria; os totais não devem ser so
 
 ### CI atual
 
-[Execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), de 29/12/2026, no commit `53e7bb0`, em Ubuntu com Node.js 24.24.0 e PostgreSQL 16:
+[Execução 52648203637](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52648203637), no commit `8c06cc4`, em Ubuntu com Node.js 24.24.0 e PostgreSQL 16:
 
 | Suíte | Aprovados | Ignorados |
 | --- | --- | --- |
@@ -53,13 +53,17 @@ Não houve falha nem nova tentativa (*retry*). Os quatro jobs foram aprovados:
 
 As verificações do banco e do job `compose` não entram no total de testes.
 
-**Situação da versão em 29/12/2026:** está no GitHub e foi aprovada pela CI, mas ainda não foi implantada na VPS.
+**Situação da versão em 30/12/2026:** o commit `8c06cc4` está implantado na VPS. As conferências em produção estão em [deploy.md](deploy.md#versão-implantada).
+
+### CI da correção do bfcache
+
+[Execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), de 29/12/2026, no commit `53e7bb0`: quatro jobs aprovados, com os mesmos 367 testes aprovados e 2 ignorados, 47 de 47 verificações do banco e nenhuma falha ou nova tentativa. Entre esse commit e o `8c06cc4` só a documentação mudou.
 
 ### Correção do navegador dos testes de páginas restauradas
 
 A [execução 52591900322](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52591900322), no commit `7ced126`, falhou em 14 testes de `restored-pages.spec.js` (7 cenários em desktop e mobile). A causa era o ambiente de teste, não a aplicação: por padrão, o Playwright usa o Chrome Headless Shell, que não restaurou páginas pelo bfcache. Localmente os testes passavam porque usavam o Chrome instalado.
 
-O commit `53e7bb0` passou a executar esse arquivo no Chromium completo (`channel: 'chromium'`), sem mudar asserções, tempos limite ou novas tentativas. Na CI atual, os 16 testes do arquivo passaram no Linux. Em 14 deles, o teste só passa se o navegador registrar uma restauração efetiva pelo bfcache; os outros 2 verificam Voltar e Avançar após o logout.
+O commit `53e7bb0` passou a executar esse arquivo no Chromium completo (`channel: 'chromium'`), sem mudar asserções, tempos limite ou novas tentativas. Na CI desse commit, os 16 testes do arquivo passaram no Linux. Em 14 deles, o teste só passa se o navegador registrar uma restauração efetiva pelo bfcache; os outros 2 verificam Voltar e Avançar após o logout.
 
 ### Execução local de 29/12/2026
 

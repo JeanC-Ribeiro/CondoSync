@@ -203,15 +203,15 @@ Cada visitante enxerga apenas a própria cópia. A sessão demonstrativa não te
 
 Tratei os testes como parte do produto: eles cobrem do isolamento entre condomínios à acessibilidade da interface.
 
-| Suíte | Conteúdo | Resultado local (29/12/2026) |
+| Suíte | Conteúdo | Resultado na CI |
 | --- | --- | --- |
 | Unitários (`node:test`) | validações, datas, documentos, senhas, configuração | 35 aprovados |
 | Integração (supertest + PostgreSQL de teste) | autenticação, multicondomínio, CRUD de todos os recursos, votação, segurança, logout, política de cache, inicialização | 136 aprovados |
 | End-to-end (Playwright) | painel, portal, área do morador, encerramento de sessão, páginas restauradas, responsividade e acessibilidade | 196 aprovados e 2 ignorados de propósito |
 
-São 367 testes aprovados na [execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946) da CI, no commit `53e7bb0`, sem falhas nem novas tentativas. Os quatro jobs passaram, com as 47 verificações estruturais do banco, nenhuma vulnerabilidade no `npm audit` e backup e restauração conferidos. A CI anterior a essa versão, a [execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), aprovou 209 testes no commit `e73c82b`.
+São 367 testes aprovados na [execução 52648203637](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52648203637) da CI, no commit `8c06cc4`, sem falhas nem novas tentativas. Os quatro jobs passaram, com as 47 verificações estruturais do banco, nenhuma vulnerabilidade no `npm audit` e backup e restauração conferidos. Resultados anteriores: [execução 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), com os mesmos 367 testes no commit `53e7bb0`, e [execução 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), com 209 testes no commit `e73c82b`.
 
-**Situação em 29/12/2026:** essa versão está no GitHub e foi aprovada pela CI, mas ainda não foi implantada na VPS. A aplicação hospedada continua sem as correções de logout, sessão e cache.
+**Situação em 30/12/2026:** o commit `8c06cc4` está implantado na VPS, com as correções de logout, sessão e cache. Commits posteriores que só alteram a documentação não exigem um novo deploy.
 
 Os testes que alteram dados só rodam em bancos cujo nome casa com `condosync_teste`; a verificação está em `src/db/safety.js`. Detalhes em [docs/testes.md](docs/testes.md).
 
@@ -227,7 +227,7 @@ O CondoSync está em operação em https://condosync.jeancr.dev/, com a seguinte
 | Acesso administrativo | SSH com autenticação por chave |
 | Rede | Firewall no servidor; aplicação e banco não ficam expostos diretamente à internet |
 | Integração contínua | GitHub Actions: qualidade de código, imagem Docker, testes e pilha completa do Compose |
-| Backup | Rotina diária automatizada, com retenção diária e semanal |
+| Backup | Rotina diária automatizada, com retenção diária e semanal e execução monitorada por heartbeat no Better Stack |
 | Cópia externa | Criptografada e, por enquanto, feita manualmente |
 | Recuperação | Restauração do banco testada, com 47 de 47 verificações estruturais aprovadas |
 | Disponibilidade | Monitoramento externo pelo Better Stack a cada três minutos, com envio de alertas por e-mail testado |

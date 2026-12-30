@@ -12,7 +12,7 @@ O CondoSync está hospedado em https://condosync.jeancr.dev/. A seção [Ambient
 | HTTPS | Certificados emitidos e renovados automaticamente pelo Caddy |
 | Acesso administrativo | SSH com autenticação por chave |
 | Rede | Firewall no servidor; aplicação e banco não ficam expostos diretamente à internet |
-| Backup | Rotina diária automatizada, com retenção diária e semanal |
+| Backup | Rotina diária automatizada, com retenção diária e semanal e execução monitorada por heartbeat no Better Stack |
 | Cópia externa dos backups | Criptografada, feita manualmente |
 | Recuperação | Restauração do banco testada, com 47 de 47 verificações do `db:verify` aprovadas |
 | Disponibilidade da aplicação | Monitoramento externo pelo Better Stack a cada três minutos, com envio de notificações por e-mail testado |
@@ -29,6 +29,23 @@ internet ──HTTPS──► Caddy (serviço do systemd na VPS)
 - O `docker/Caddyfile` do repositório atende a esse perfil opcional e não representa a configuração do Caddy instalado na VPS.
 - O deploy é uma etapa separada da CI: o workflow valida o código e não publica no servidor.
 - Endereço IP, credenciais e configurações internas do servidor não são documentados neste repositório.
+
+### Versão implantada
+
+Em 30/12/2026, a versão em produção é o commit `8c06cc47ffe2c7f57b692cc7f58eb5f46e0bc5f5`, aprovado na [execução 52648203637](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52648203637) da CI. Ela inclui as correções de logout, sessão e cache. A `main` pode ter commits posteriores só de documentação, que não exigem um novo deploy.
+
+O deploy substituiu somente o contêiner da aplicação. O PostgreSQL e o serviço `setup` foram preservados e nenhuma migration foi executada. Conferências:
+
+| Conferência | Resultado |
+| --- | --- |
+| Backup anterior ao deploy | 6 de 6 checksums aprovados e heartbeat recebido |
+| Imagem candidata | 182 arquivos conferidos |
+| Banco de dados | 47 de 47 verificações do `db:verify` |
+| Arquivos da correção | 7 de 7 conferidos em produção |
+| Páginas públicas e HTTPS | 6 páginas com HTTP 200 e HTTPS operacional |
+| Cabeçalhos de cache | Corretos |
+| Logout e navegação | Testes manuais aprovados |
+| Disponibilidade | Monitor do Better Stack normal após o deploy |
 
 ## Variáveis de ambiente
 

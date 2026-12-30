@@ -203,15 +203,15 @@ Each visitor only sees their own copy. Demo sessions have no platform privileges
 
 I treated tests as part of the product: they cover everything from isolation between condominiums to UI accessibility.
 
-| Suite | Scope | Local result (2026-12-29) |
+| Suite | Scope | CI result |
 | --- | --- | --- |
 | Unit (`node:test`) | validation, dates, tax IDs, passwords, configuration | 35 passed |
 | Integration (supertest + test PostgreSQL) | authentication, multi-tenancy, CRUD for every resource, voting, security, logout, cache policy, startup checks | 136 passed |
 | End-to-end (Playwright) | admin panel, portal, resident area, session logout, restored pages, responsiveness and accessibility | 196 passed and 2 intentionally skipped |
 
-That is 367 tests passed in CI [run 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), on commit `53e7bb0`, with no failures or retries. All four jobs passed, with the 47 structural database checks, no vulnerabilities in `npm audit`, and backup and restore verified. The CI run before this version, [run 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), passed 209 tests on commit `e73c82b`.
+That is 367 tests passed in CI [run 52648203637](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52648203637), on commit `8c06cc4`, with no failures or retries. All four jobs passed, with the 47 structural database checks, no vulnerabilities in `npm audit`, and backup and restore verified. Earlier results: [run 52642245946](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52642245946), with the same 367 tests on commit `53e7bb0`, and [run 52440049879](https://github.com/JeanC-Ribeiro/CondoSync/actions/runs/52440049879), with 209 tests on commit `e73c82b`.
 
-**Status as of 2026-12-29:** this version is on GitHub and has passed CI, but it has not yet been deployed to the VPS. The hosted application still lacks the logout, session and cache fixes.
+**Status as of 2026-12-30:** commit `8c06cc4` is deployed to the VPS, including the logout, session and cache fixes. Later commits that only change documentation do not require a new deployment.
 
 Tests that change data only run against databases whose name matches `condosync_teste`; the check lives in `src/db/safety.js`. Details in [docs/testes.md](docs/testes.md) (Portuguese).
 
@@ -227,7 +227,7 @@ CondoSync is live at https://condosync.jeancr.dev/, with the following setup:
 | Administrative access | SSH with key-based authentication |
 | Network | Server firewall; neither the application nor the database is directly exposed to the internet |
 | Continuous integration | GitHub Actions: code quality, Docker image, tests and the full Compose stack |
-| Backup | Automated daily routine, with daily and weekly retention |
+| Backup | Automated daily routine, with daily and weekly retention and runs monitored by a Better Stack heartbeat |
 | Off-site copy | Encrypted and, for now, made manually |
 | Recovery | Database restore tested, with 47 of 47 structural checks passed |
 | Availability | External monitoring by Better Stack every three minutes, with e-mail alert delivery tested |
